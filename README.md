@@ -9,11 +9,10 @@
   <img src="docs/screenshot.png" alt="Windows 11 Gaming Debloat window" width="760">
 </p>
 
-> 🇷🇸 **Srpski:** uputstvo na srpskom je [na dnu stranice](#-srpski).
-
 ## ✨ Features
 
-- **Simple window with checkboxes** — every option has a plain-language explanation. English and Serbian.
+- **Simple window with checkboxes** — every option has a plain-language explanation.
+- **Languages** — English and Serbian (Srpski). The app picks your Windows language automatically, and you can switch with one click.
 - **Two presets** — *Safe* (privacy + ads + AI off) and *Gaming* (Safe + performance tweaks).
 - **Preview mode** — see exactly what would change before anything is touched.
 - **Full undo** — the original value of every registry setting and service is saved before it is changed. *Undo last run* puts everything back exactly as it was.
@@ -103,32 +102,3 @@ If this tool helped you, you can support development — donation link coming so
 ## License
 
 [MIT](LICENSE)
-
----
-
-## 🇷🇸 Srpski
-
-**Windows 11 Gaming Debloat** je alat koji čisti i ubrzava Windows 11 za igranje. Sve izmene se mogu vratiti jednim klikom.
-
-**Kako se koristi:**
-1. Skini **[Win11GamingDebloat.zip](https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest/download/Win11GamingDebloat.zip)** iz [poslednjeg izdanja](https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest) i raspakuj ga.
-2. Dupli klik na **`Run.bat`** i dozvoli administratorski pristup.
-3. Izaberi profil **Bezbedno** ili **Gaming** (ili sam štikliraj šta želiš) i klikni **Primeni**.
-4. Na kraju restartuj računar.
-
-**Pre prvog pokretanja:**
-- **Odblokiraj ZIP (opciono):** pre raspakivanja desni klik na ZIP → **Properties** → štikliraj **Unblock** → **OK**. Tako izbegavaš dodatna upozorenja.
-- **„Windows protected your PC“ ili „Do you want to run this file?“:** alat je besplatan i nije digitalno potpisan, pa Windows SmartScreen ovo prikazuje za svaki takav fajl. Klikni **More info → Run anyway**. Ceo kod je na GitHub-u ako želiš prvo da ga pročitaš.
-- **Prozor za administratorska prava (UAC):** klikni **Yes**.
-- **Pokreni ga sa svog naloga.** Ako tvoj nalog nije administrator, pa upišeš lozinku *drugog* admin naloga, lična podešavanja (taskbar, miš, reklame, tema) promeniće se na tom drugom nalogu, a ne na tvom. Prijavi se kao administrator i pokreni ga tamo.
-- **Ne moraš da menjaš Execution Policy.** `Run.bat` pokreće skriptu sa `-ExecutionPolicy Bypass`, što važi samo za to jedno pokretanje i ništa ne menja trajno. Nikad ne koristi `Set-ExecutionPolicy Unrestricted`.
-- **Direktno pokretanje `.ps1` fajla** (za napredne): otvori PowerShell **kao administrator** i prvo pokreni
-  `Set-ExecutionPolicy Bypass -Scope Process -Force`. To važi samo za taj prozor.
-- **Taskbar trepne posle primene.** Na pitanje, alat restartuje Windows Explorer da se izmene odmah vide. Otvoreni File Explorer prozori se zatvaraju, a aplikacije i igre ostaju.
-- **Upozorenje antivirusa.** Neki antivirusi sumnjiče na svaki debloat alat jer menja sistemska podešavanja. To je lažna uzbuna. Kod je otvoren, a na stranici izdanja stoji SHA-256 otisak ZIP-a da proveriš da fajl nije menjan.
-
-**Saveti:**
-- Prvo štikliraj **Samo pregled** da vidiš šta bi se promenilo, bez ikakvih izmena.
-- Pre svake primene pravi se **tačka vraćanja sistema**.
-- Dugme **Vrati poslednje** vraća sva podešavanja tačno kako su bila. Uklonjene aplikacije vraćaš iz Microsoft Store-a.
-- Alat **nikad ne dira** Windows Defender, Windows Update, Microsoft Store ni Xbox/Game Pass servise.

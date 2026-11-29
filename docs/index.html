@@ -23,7 +23,6 @@
   .links { display: flex; gap: 18px; align-items: center; }
   .links a { color: var(--muted); text-decoration: none; font-size: 14px; }
   .links a:hover { color: var(--text); }
-  .lang { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
   header { padding: 72px 0 40px; text-align: center; background: radial-gradient(800px 380px at 50% -40px, rgba(139,124,255,.25), transparent); }
   h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.1; margin: 0 0 16px; }
   .lead { color: var(--muted); font-size: clamp(17px, 2.2vw, 20px); max-width: 680px; margin: 0 auto 28px; }
@@ -57,8 +56,6 @@
   .warn { background: rgba(210,153,34,.1); border: 1px solid rgba(210,153,34,.4); border-radius: 12px; padding: 16px 20px; max-width: 780px; margin: 24px auto 0; color: #e8c37a; font-size: 15px; }
   .support { text-align: center; }
   footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 14px; text-align: center; }
-  [data-lang] { display: none; }
-  html[lang="en"] [data-lang="en"], html[lang="sr"] [data-lang="sr"] { display: revert; }
   @media (max-width: 640px) { .links a { display: none; } header { padding-top: 48px; } }
 </style>
 </head>
@@ -67,10 +64,10 @@
   <div class="wrap">
     <div class="logo">Win11 <span>Gaming</span> Debloat</div>
     <div class="links">
-      <a href="#features"><span data-lang="en">Features</span><span data-lang="sr">Mogućnosti</span></a>
-      <a href="#how"><span data-lang="en">How to use</span><span data-lang="sr">Uputstvo</span></a>
+      <a href="#features">Features</a>
+      <a href="#how">How to use</a>
       <a href="#faq">FAQ</a>
-      <button class="lang" id="lang" type="button">Srpski</button>
+      <a href="https://github.com/dragancacija-code/windows11-gaming-debloat">GitHub</a>
     </div>
   </div>
 </nav>
@@ -78,87 +75,72 @@
 <header>
   <div class="wrap">
     <h1>Windows 11 <span>Gaming</span> Debloat</h1>
-    <p class="lead" data-lang="en">Remove bloat, ads, telemetry and AI features, and tune Windows 11 for games. Every change can be undone with one click.</p>
-    <p class="lead" data-lang="sr">Ukloni nepotrebne aplikacije, reklame, telemetriju i AI funkcije i podesi Windows 11 za igranje. Svaka izmena se vraća jednim klikom.</p>
+    <p class="lead">Remove bloat, ads, telemetry and AI features, and tune Windows 11 for games. Every change can be undone with one click.</p>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest/download/Win11GamingDebloat.zip">⬇ <span data-lang="en">Download</span><span data-lang="sr">Preuzmi</span></a>
+      <a class="btn primary" href="https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest/download/Win11GamingDebloat.zip">⬇ Download</a>
       <a class="btn" href="https://github.com/dragancacija-code/windows11-gaming-debloat">GitHub</a>
       <!-- DONATE: replace the href with your donation link and remove the hidden attribute -->
-      <a class="btn donate" id="donate" href="#" hidden>☕ <span data-lang="en">Support</span><span data-lang="sr">Podrži</span></a>
+      <a class="btn donate" id="donate" href="#" hidden>☕ Support</a>
     </div>
-    <div class="badges">Windows 11 · PowerShell 5.1 · <span data-lang="en">Free & open source (MIT)</span><span data-lang="sr">Besplatno i otvorenog koda (MIT)</span></div>
-    <div class="shot"><img src="screenshot.png" alt="Windows 11 Gaming Debloat" width="980" height="760"></div>
+    <div class="badges">Windows 11 · PowerShell 5.1 · Free &amp; open source (MIT) · App languages: English, Serbian</div>
+    <div class="shot"><img src="screenshot.png" alt="Windows 11 Gaming Debloat window" width="980" height="760"></div>
   </div>
 </header>
 
 <section id="features">
   <div class="wrap">
-    <h2 data-lang="en">Built to be safe</h2><h2 data-lang="sr">Napravljeno da bude bezbedno</h2>
-    <p class="sub" data-lang="en">Most debloat scripts are one-way. This one remembers exactly what it changed.</p>
-    <p class="sub" data-lang="sr">Većina debloat skripti radi samo u jednom smeru. Ova pamti tačno šta je promenila.</p>
+    <h2>Built to be safe</h2>
+    <p class="sub">Most debloat scripts are one-way. This one remembers exactly what it changed.</p>
     <div class="grid">
-      <div class="card"><div class="ico">↩️</div>
-        <h3 data-lang="en">One-click undo</h3><h3 data-lang="sr">Vraćanje jednim klikom</h3>
-        <p data-lang="en">The original value of every setting is saved before it changes. Undo restores it exactly.</p>
-        <p data-lang="sr">Originalna vrednost svakog podešavanja se čuva pre izmene. Vraćanje je vraća tačno.</p></div>
-      <div class="card"><div class="ico">🛟</div>
-        <h3 data-lang="en">Restore point first</h3><h3 data-lang="sr">Prvo tačka vraćanja</h3>
-        <p data-lang="en">A Windows System Restore point is created before every run.</p>
-        <p data-lang="sr">Pre svake primene pravi se Windows tačka vraćanja sistema.</p></div>
-      <div class="card"><div class="ico">👀</div>
-        <h3 data-lang="en">Preview mode</h3><h3 data-lang="sr">Režim pregleda</h3>
-        <p data-lang="en">See every change that would be made, without touching anything.</p>
-        <p data-lang="sr">Vidi svaku izmenu koja bi se napravila, bez ikakvih promena.</p></div>
-      <div class="card"><div class="ico">🎮</div>
-        <h3 data-lang="en">Game Pass keeps working</h3><h3 data-lang="sr">Game Pass i dalje radi</h3>
-        <p data-lang="en">Xbox sign-in, Store and Game Pass services are never removed.</p>
-        <p data-lang="sr">Xbox prijava, Store i Game Pass servisi se nikad ne uklanjaju.</p></div>
+      <div class="card"><div class="ico">↩️</div><h3>One-click undo</h3>
+        <p>The original value of every setting is saved before it changes. Undo restores it exactly.</p></div>
+      <div class="card"><div class="ico">🛟</div><h3>Restore point first</h3>
+        <p>A Windows System Restore point is created before every run.</p></div>
+      <div class="card"><div class="ico">👀</div><h3>Preview mode</h3>
+        <p>See every change that would be made, without touching anything.</p></div>
+      <div class="card"><div class="ico">🎮</div><h3>Game Pass keeps working</h3>
+        <p>Xbox sign-in, Store and Game Pass services are never removed.</p></div>
+      <div class="card"><div class="ico">✓</div><h3>Shows what is already set</h3>
+        <p>Options that are already applied on your PC are marked, so you only change what is needed.</p></div>
+      <div class="card"><div class="ico">🌍</div><h3>English &amp; Serbian</h3>
+        <p>The app follows your Windows language and switches between English and Serbian (Srpski) with one click.</p></div>
     </div>
   </div>
 </section>
 
 <section style="background:var(--panel-2)">
   <div class="wrap">
-    <h2 data-lang="en">What it changes</h2><h2 data-lang="sr">Šta menja</h2>
-    <p class="sub" data-lang="en">Two presets - Safe and Gaming - or pick each option yourself. Every option is explained in plain language.</p>
-    <p class="sub" data-lang="sr">Dva profila - Bezbedno i Gaming - ili sam izaberi svaku opciju. Svaka opcija je objašnjena jednostavnim rečima.</p>
+    <h2>What it changes</h2>
+    <p class="sub">Two presets - Safe and Gaming - or pick each option yourself. Every option is explained in plain language.</p>
     <div class="cats">
-      <div class="card"><h3>🔒 <span data-lang="en">Privacy</span><span data-lang="sr">Privatnost</span></h3>
-        <ul data-lang="en"><li>Reduce telemetry</li><li>Advertising ID & tailored experiences</li><li>Activity history</li><li>Ads, tips and suggestions everywhere</li><li>Bing web results in Start search</li></ul>
-        <ul data-lang="sr"><li>Smanjena telemetrija</li><li>Reklamni ID i "prilagođena iskustva"</li><li>Istorija aktivnosti</li><li>Reklame, saveti i predlozi svuda</li><li>Bing rezultati u Start pretrazi</li></ul></div>
-      <div class="card"><h3>🤖 <span data-lang="en">AI features</span><span data-lang="sr">AI funkcije</span></h3>
-        <ul data-lang="en"><li>Copilot</li><li>Recall (screen snapshots)</li><li>Click to Do</li><li>AI in Notepad and Paint</li></ul>
-        <ul data-lang="sr"><li>Copilot</li><li>Recall (snimci ekrana)</li><li>Click to Do</li><li>AI u Notepad-u i Paint-u</li></ul></div>
+      <div class="card"><h3>🔒 Privacy</h3>
+        <ul><li>Reduce telemetry</li><li>Advertising ID &amp; tailored experiences</li><li>Activity history</li><li>Ads, tips and suggestions everywhere</li><li>Bing web results in Start search</li></ul></div>
+      <div class="card"><h3>🤖 AI features</h3>
+        <ul><li>Copilot</li><li>Recall (screen snapshots)</li><li>Click to Do</li><li>AI in Notepad and Paint</li></ul></div>
       <div class="card"><h3>🎮 Gaming</h3>
-        <ul data-lang="en"><li>Game Mode on, background recording off</li><li>Mouse acceleration off</li><li>Ultimate Performance power plan</li><li>No update uploads to other PCs (better ping)</li><li>No Sticky Keys popup mid-game</li></ul>
-        <ul data-lang="sr"><li>Game Mode uključen, snimanje u pozadini isključeno</li><li>Ubrzanje miša isključeno</li><li>Ultimate Performance plan napajanja</li><li>Bez slanja ažuriranja drugim računarima (bolji ping)</li><li>Bez Sticky Keys prozora usred igre</li></ul></div>
-      <div class="card"><h3>🧹 <span data-lang="en">Apps & interface</span><span data-lang="sr">Aplikacije i izgled</span></h3>
-        <ul data-lang="en"><li>Remove preinstalled apps you pick</li><li>Widgets off, "End task" on taskbar</li><li>Classic right-click menu</li><li>Taskbar left, dark mode and more</li></ul>
-        <ul data-lang="sr"><li>Uklanjanje aplikacija koje izabereš</li><li>Bez Widgets-a, "End task" na taskbaru</li><li>Klasičan meni na desni klik</li><li>Taskbar levo, tamna tema i još</li></ul></div>
+        <ul><li>Game Mode on, background recording off</li><li>Mouse acceleration off</li><li>Ultimate Performance power plan</li><li>No update uploads to other PCs (better ping)</li><li>No Sticky Keys popup mid-game</li></ul></div>
+      <div class="card"><h3>🧹 Apps &amp; interface</h3>
+        <ul><li>Remove preinstalled apps you pick</li><li>Widgets off, "End task" on taskbar</li><li>Classic right-click menu</li><li>Taskbar left, dark mode and more</li></ul></div>
     </div>
   </div>
 </section>
 
 <section id="how">
   <div class="wrap">
-    <h2 data-lang="en">How to use</h2><h2 data-lang="sr">Kako se koristi</h2>
-    <p class="sub" data-lang="en">Takes about two minutes.</p><p class="sub" data-lang="sr">Traje oko dva minuta.</p>
+    <h2>How to use</h2>
+    <p class="sub">Takes about two minutes.</p>
     <div class="steps">
-      <div class="step"><div><b data-lang="en">Download and unzip</b><b data-lang="sr">Preuzmi i raspakuj</b>
-        <p data-lang="en">Click Download above. Optional: before unzipping, right-click the ZIP → Properties → tick <b>Unblock</b> → OK, to avoid extra Windows warnings. Then extract it anywhere.</p>
-        <p data-lang="sr">Klikni Preuzmi gore. Opciono: pre raspakivanja desni klik na ZIP → Properties → štikliraj <b>Unblock</b> → OK, da izbegneš dodatna Windows upozorenja. Zatim ga raspakuj bilo gde.</p></div></div>
-      <div class="step"><div><b data-lang="en">Run Run.bat</b><b data-lang="sr">Pokreni Run.bat</b>
-        <p data-lang="en">Double-click it. If Windows says "Windows protected your PC", click <b>More info → Run anyway</b>. Then click <b>Yes</b> to allow administrator access. Run it from your own Windows account.</p>
-        <p data-lang="sr">Dupli klik. Ako Windows kaže "Windows protected your PC", klikni <b>More info → Run anyway</b>. Zatim klikni <b>Yes</b> da dozvoliš administratorski pristup. Pokreni ga sa svog Windows naloga.</p></div></div>
-      <div class="step"><div><b data-lang="en">Pick a preset and press Apply</b><b data-lang="sr">Izaberi profil i klikni Primeni</b>
-        <p data-lang="en">Tick "Preview only" first if you want to see the changes. When asked, let it restart Explorer - the taskbar will blink, that is normal.</p>
-        <p data-lang="sr">Ako želiš da vidiš izmene, prvo štikliraj "Samo pregled". Kad te pita, dozvoli restart Explorera - taskbar će trepnuti, to je normalno.</p></div></div>
-      <div class="step"><div><b data-lang="en">Restart the PC</b><b data-lang="sr">Restartuj računar</b>
-        <p data-lang="en">Some changes (services, telemetry, mouse) take effect after a restart.</p>
-        <p data-lang="sr">Neke izmene (servisi, telemetrija, miš) važe tek posle restarta.</p></div></div>
+      <div class="step"><div><b>Download and unzip</b>
+        <p>Click Download above. Optional: before unzipping, right-click the ZIP → Properties → tick <b>Unblock</b> → OK, to avoid extra Windows warnings. Then extract it anywhere.</p></div></div>
+      <div class="step"><div><b>Run Run.bat</b>
+        <p>Double-click it. If Windows says "Windows protected your PC", click <b>More info → Run anyway</b>. Then click <b>Yes</b> to allow administrator access. Run it from your own Windows account.</p></div></div>
+      <div class="step"><div><b>Pick a preset and press Apply</b>
+        <p>Tick "Preview only" first if you want to see the changes. When asked, let it restart Explorer - the taskbar will blink, that is normal.</p></div></div>
+      <div class="step"><div><b>Restart the PC</b>
+        <p>Some changes (services, telemetry, mouse) take effect after a restart.</p></div></div>
     </div>
     <div style="max-width:720px;margin:24px auto 0">
-      <b data-lang="en">Command line</b><b data-lang="sr">Komandna linija</b>
+      <b>Command line</b>
 <pre><code>.\Win11GamingDebloat.ps1 -Preset Gaming -DryRun -Silent   # preview
 .\Win11GamingDebloat.ps1 -Preset Gaming -Silent           # apply
 .\Win11GamingDebloat.ps1 -Undo -Silent                    # undo</code></pre>
@@ -168,9 +150,8 @@
 
 <section style="background:var(--panel-2)">
   <div class="wrap">
-    <h2 data-lang="en">What it never touches</h2><h2 data-lang="sr">Šta nikad ne dira</h2>
-    <p class="sub" data-lang="en">Turning these off makes your PC less safe and does not give you more FPS.</p>
-    <p class="sub" data-lang="sr">Njihovo gašenje čini računar manje bezbednim, a ne donosi više FPS-a.</p>
+    <h2>What it never touches</h2>
+    <p class="sub">Turning these off makes your PC less safe and does not give you more FPS.</p>
     <div class="grid">
       <div class="card never"><h3>Windows Defender</h3></div>
       <div class="card never"><h3>Windows Update</h3></div>
@@ -184,40 +165,32 @@
   <div class="wrap">
     <h2>FAQ</h2>
     <p class="sub"></p>
-    <details><summary data-lang="en">Will this give me more FPS?</summary><summary data-lang="sr">Da li ću dobiti više FPS-a?</summary>
-      <p data-lang="en">Background recording off, Game Mode on and a high-performance power plan can help, especially on mid-range PCs. Less background activity also means fewer stutters. Do not trust any tool that promises +50 FPS.</p>
-      <p data-lang="sr">Isključeno snimanje u pozadini, uključen Game Mode i plan napajanja visokih performansi mogu da pomognu, naročito na srednjim računarima. Manje posla u pozadini znači i manje seckanja. Ne veruj alatu koji obećava +50 FPS.</p></details>
-    <details><summary data-lang="en">How do I undo everything?</summary><summary data-lang="sr">Kako da vratim sve?</summary>
-      <p data-lang="en">Open the tool and press "Undo last run". Each press undoes one earlier run. Removed apps can be reinstalled from the Microsoft Store. As a last resort, use the System Restore point the tool created.</p>
-      <p data-lang="sr">Otvori alat i klikni "Vrati poslednje". Svaki klik vraća po jednu raniju primenu. Uklonjene aplikacije instaliraš iz Microsoft Store-a. U krajnjem slučaju iskoristi tačku vraćanja koju je alat napravio.</p></details>
-    <details><summary data-lang="en">Windows says "Some settings are managed by your organization"</summary><summary data-lang="sr">Windows kaže "Some settings are managed by your organization"</summary>
-      <p data-lang="en">A few options (Copilot, Recall, Widgets) use Windows policies, which Windows labels this way. It is normal. Undo removes the message.</p>
-      <p data-lang="sr">Neke opcije (Copilot, Recall, Widgets) koriste Windows polise, pa Windows prikazuje tu poruku. To je normalno. Vraćanje uklanja poruku.</p></details>
-    <details><summary data-lang="en">Windows SmartScreen warns me when I run it</summary><summary data-lang="sr">Windows SmartScreen me upozorava kad ga pokrenem</summary>
-      <p data-lang="en">The script is not code-signed. Click "More info" → "Run anyway". The full source code is on GitHub, so you can read it first.</p>
-      <p data-lang="sr">Skripta nije digitalno potpisana. Klikni "More info" → "Run anyway". Ceo kod je na GitHub-u, pa možeš prvo da ga pročitaš.</p></details>
-    <details><summary data-lang="en">Do I need to change PowerShell's execution policy?</summary><summary data-lang="sr">Da li moram da menjam Execution Policy u PowerShell-u?</summary>
-      <p data-lang="en">No. Run.bat starts the script with "-ExecutionPolicy Bypass", which applies only to that one run and changes nothing permanently. If you run the .ps1 file yourself, open PowerShell as administrator and first type: Set-ExecutionPolicy Bypass -Scope Process -Force (it only affects that window). Never use "Unrestricted".</p>
-      <p data-lang="sr">Ne. Run.bat pokreće skriptu sa "-ExecutionPolicy Bypass", što važi samo za to jedno pokretanje i ništa ne menja trajno. Ako sam pokrećeš .ps1 fajl, otvori PowerShell kao administrator i prvo upiši: Set-ExecutionPolicy Bypass -Scope Process -Force (važi samo za taj prozor). Nikad ne koristi "Unrestricted".</p></details>
-    <details><summary data-lang="en">My antivirus flags it</summary><summary data-lang="sr">Antivirus ga prijavljuje</summary>
-      <p data-lang="en">Some antivirus programs flag every debloat tool because it changes system settings. It is a false positive. The code is open on GitHub, and the release page lists the SHA-256 checksum of the ZIP so you can check the file was not modified.</p>
-      <p data-lang="sr">Neki antivirusi prijavljuju svaki debloat alat jer menja sistemska podešavanja. To je lažna uzbuna. Kod je otvoren na GitHub-u, a na stranici izdanja stoji SHA-256 otisak ZIP-a da proveriš da fajl nije menjan.</p></details>
-    <details><summary data-lang="en">Settings did not change on my account</summary><summary data-lang="sr">Podešavanja se nisu promenila na mom nalogu</summary>
-      <p data-lang="en">If your account is not an administrator and you typed the password of a different admin account, personal settings (taskbar, mouse, ads, theme) were changed on that other account. Sign in as an administrator and run the tool from that account.</p>
-      <p data-lang="sr">Ako tvoj nalog nije administrator, pa si upisao lozinku drugog admin naloga, lična podešavanja (taskbar, miš, reklame, tema) promenila su se na tom drugom nalogu. Prijavi se kao administrator i pokreni alat sa tog naloga.</p></details>
-    <details><summary data-lang="en">Does it work on Windows 10?</summary><summary data-lang="sr">Da li radi na Windows 10?</summary>
-      <p data-lang="en">It is made and tested for Windows 11. Most options also exist on Windows 10, but it is not officially supported.</p>
-      <p data-lang="sr">Napravljen je i testiran za Windows 11. Većina opcija postoji i na Windows 10, ali nije zvanično podržan.</p></details>
-    <div class="warn" data-lang="en">⚠️ Use at your own risk. The tool is designed to be safe and reversible, but every PC is different. Back up important files before changing system settings.</div>
-    <div class="warn" data-lang="sr">⚠️ Koristiš na svoju odgovornost. Alat je napravljen da bude bezbedan i da se sve može vratiti, ali svaki računar je drugačiji. Pre menjanja sistemskih podešavanja napravi kopiju važnih fajlova.</div>
+    <details><summary>Will this give me more FPS?</summary>
+      <p>Background recording off, Game Mode on and a high-performance power plan can help, especially on mid-range PCs. Less background activity also means fewer stutters. Do not trust any tool that promises +50 FPS.</p></details>
+    <details><summary>How do I undo everything?</summary>
+      <p>Open the tool and press "Undo last run". Each press undoes one earlier run. Removed apps can be reinstalled from the Microsoft Store. As a last resort, use the System Restore point the tool created.</p></details>
+    <details><summary>Windows says "Some settings are managed by your organization"</summary>
+      <p>A few options (Copilot, Recall, Widgets) use Windows policies, which Windows labels this way. It is normal. Undo removes the message.</p></details>
+    <details><summary>Windows SmartScreen warns me when I run it</summary>
+      <p>The script is not code-signed. Click "More info" → "Run anyway". The full source code is on GitHub, so you can read it first.</p></details>
+    <details><summary>Do I need to change PowerShell's execution policy?</summary>
+      <p>No. Run.bat starts the script with "-ExecutionPolicy Bypass", which applies only to that one run and changes nothing permanently. If you run the .ps1 file yourself, open PowerShell as administrator and first type: Set-ExecutionPolicy Bypass -Scope Process -Force (it only affects that window). Never use "Unrestricted".</p></details>
+    <details><summary>My antivirus flags it</summary>
+      <p>Some antivirus programs flag every debloat tool because it changes system settings. It is a false positive. The code is open on GitHub, and the release page lists the SHA-256 checksum of the ZIP so you can check the file was not modified.</p></details>
+    <details><summary>Settings did not change on my account</summary>
+      <p>If your account is not an administrator and you typed the password of a different admin account, personal settings (taskbar, mouse, ads, theme) were changed on that other account. Sign in as an administrator and run the tool from that account.</p></details>
+    <details><summary>Which languages does the app support?</summary>
+      <p>English and Serbian (Srpski). The app uses your Windows language automatically, and the button in the top-right corner switches between them.</p></details>
+    <details><summary>Does it work on Windows 10?</summary>
+      <p>It is made and tested for Windows 11. Most options also exist on Windows 10, but it is not officially supported.</p></details>
+    <div class="warn">⚠️ Use at your own risk. The tool is designed to be safe and reversible, but every PC is different. Back up important files before changing system settings.</div>
   </div>
 </section>
 
 <section class="support" style="background:var(--panel-2)">
   <div class="wrap">
-    <h2 data-lang="en">Like it?</h2><h2 data-lang="sr">Sviđa ti se?</h2>
-    <p class="sub" data-lang="en">Star the project on GitHub and share it with friends.</p>
-    <p class="sub" data-lang="sr">Daj zvezdicu projektu na GitHub-u i podeli ga sa prijateljima.</p>
+    <h2>Like it?</h2>
+    <p class="sub">Star the project on GitHub and share it with friends.</p>
     <div class="btns">
       <a class="btn" href="https://github.com/dragancacija-code/windows11-gaming-debloat">⭐ Star on GitHub</a>
     </div>
@@ -225,23 +198,7 @@
 </section>
 
 <footer>
-  <div class="wrap">Windows 11 Gaming Debloat · MIT License · <span data-lang="en">Not affiliated with Microsoft.</span><span data-lang="sr">Nije povezano sa Microsoft-om.</span></div>
+  <div class="wrap">Windows 11 Gaming Debloat · MIT License · Not affiliated with Microsoft.</div>
 </footer>
-
-<script>
-  (function () {
-    var html = document.documentElement, btn = document.getElementById('lang');
-    function set(l) {
-      html.lang = l;
-      btn.textContent = l === 'sr' ? 'English' : 'Srpski';
-      try { localStorage.setItem('w11gd-lang', l); } catch (e) {}
-    }
-    var saved = null;
-    try { saved = localStorage.getItem('w11gd-lang'); } catch (e) {}
-    var nav = (navigator.language || '').slice(0, 2);
-    set(saved || (['sr', 'hr', 'bs'].indexOf(nav) >= 0 ? 'sr' : 'en'));
-    btn.addEventListener('click', function () { set(html.lang === 'sr' ? 'en' : 'sr'); });
-  })();
-</script>
 </body>
 </html>

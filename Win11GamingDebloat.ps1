@@ -1251,6 +1251,11 @@ Write-Log "$Script:AppName $Script:Version | Windows $([Environment]::OSVersion.
 # Internal: render the window to a PNG instead of showing it (used for screenshots / tests)
 if ($env:W11GD_RENDER) {
     if ($env:W11GD_TAB) { $ui.Tabs.SelectedIndex = [int]$env:W11GD_TAB }
+    # Screenshots show the normal (administrator) state the user will see
+    $ui.TxtAdmin.Text = [char]0x25CF + ' ' + (L 'admin'); $ui.TxtAdmin.Foreground = $bc.ConvertFrom('#3FB950')
+    $ui.ChkDry.IsChecked = $false; $ui.ChkDry.IsEnabled = $true; $ui.ChkRestore.IsEnabled = $true
+    $ui.TxtLog.Text = ''
+    Write-Log "$Script:AppName $Script:Version | Windows 11 | Ready"
     $root = $Window.Content
     $root.Measure((New-Object Windows.Size 980, 760))
     $root.Arrange((New-Object Windows.Rect 0, 0, 980, 760))
