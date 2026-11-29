@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 11 Gaming Debloat</title>
+<meta name="description" content="Safe, reversible Windows 11 tweaks for gamers. Remove bloat, turn off ads, telemetry and AI features, and tune Windows for games - with one-click undo.">
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel-2: #1e2129; --border: #2a2f3a;
+    --text: #e7e9ee; --muted: #9aa1ae; --accent: #8b7cff; --accent-2: #5b4bd6; --green: #3fb950; --warn: #d29922;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(15,17,21,.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
+  .logo { font-weight: 800; letter-spacing: .3px; white-space: nowrap; }
+  .logo span, h1 span { color: var(--accent); }
+  .links { display: flex; gap: 18px; align-items: center; }
+  .links a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .links a:hover { color: var(--text); }
+  .lang { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  header { padding: 72px 0 40px; text-align: center; background: radial-gradient(800px 380px at 50% -40px, rgba(139,124,255,.25), transparent); }
+  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.1; margin: 0 0 16px; }
+  .lead { color: var(--muted); font-size: clamp(17px, 2.2vw, 20px); max-width: 680px; margin: 0 auto 28px; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--border); color: var(--text); background: var(--panel-2); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.donate { background: #ffdd00; color: #111; border-color: #ffdd00; }
+  .badges { margin-top: 18px; color: var(--muted); font-size: 14px; }
+  .shot { margin: 44px auto 0; max-width: 900px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .shot img { display: block; width: 100%; height: auto; }
+  section { padding: 64px 0; }
+  h2 { font-size: clamp(26px, 4vw, 34px); margin: 0 0 8px; text-align: center; }
+  .sub { color: var(--muted); text-align: center; margin: 0 auto 36px; max-width: 640px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  .card h3 { margin: 6px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .ico { font-size: 26px; }
+  .cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .cats ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+  .steps { counter-reset: s; display: grid; gap: 14px; max-width: 720px; margin: 0 auto; }
+  .step { display: flex; gap: 16px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .step::before { counter-increment: s; content: counter(s); flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--accent-2); display: grid; place-items: center; font-weight: 700; }
+  .step p { margin: 4px 0 0; color: var(--muted); }
+  pre { background: #0a0c10; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; margin: 10px 0 0; }
+  code { font-family: Consolas, ui-monospace, monospace; }
+  .never { border-left: 4px solid var(--green); }
+  details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 0 auto 12px; max-width: 780px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  .warn { background: rgba(210,153,34,.1); border: 1px solid rgba(210,153,34,.4); border-radius: 12px; padding: 16px 20px; max-width: 780px; margin: 24px auto 0; color: #e8c37a; font-size: 15px; }
+  .support { text-align: center; }
+  footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 14px; text-align: center; }
+  [data-lang] { display: none; }
+  html[lang="en"] [data-lang="en"], html[lang="sr"] [data-lang="sr"] { display: revert; }
+  @media (max-width: 640px) { .links a { display: none; } header { padding-top: 48px; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <div class="logo">Win11 <span>Gaming</span> Debloat</div>
+    <div class="links">
+      <a href="#features"><span data-lang="en">Features</span><span data-lang="sr">Mogućnosti</span></a>
+      <a href="#how"><span data-lang="en">How to use</span><span data-lang="sr">Uputstvo</span></a>
+      <a href="#faq">FAQ</a>
+      <button class="lang" id="lang" type="button">Srpski</button>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <h1>Windows 11 <span>Gaming</span> Debloat</h1>
+    <p class="lead" data-lang="en">Remove bloat, ads, telemetry and AI features, and tune Windows 11 for games. Every change can be undone with one click.</p>
+    <p class="lead" data-lang="sr">Ukloni nepotrebne aplikacije, reklame, telemetriju i AI funkcije i podesi Windows 11 za igranje. Svaka izmena se vraća jednim klikom.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/dragancacija-code/windows11-gaming-debloat/archive/refs/heads/main.zip">⬇ <span data-lang="en">Download</span><span data-lang="sr">Preuzmi</span></a>
+      <a class="btn" href="https://github.com/dragancacija-code/windows11-gaming-debloat">GitHub</a>
+      <!-- DONATE: replace the href with your donation link and remove the hidden attribute -->
+      <a class="btn donate" id="donate" href="#" hidden>☕ <span data-lang="en">Support</span><span data-lang="sr">Podrži</span></a>
+    </div>
+    <div class="badges">Windows 11 · PowerShell 5.1 · <span data-lang="en">Free & open source (MIT)</span><span data-lang="sr">Besplatno i otvorenog koda (MIT)</span></div>
+    <div class="shot"><img src="screenshot.png" alt="Windows 11 Gaming Debloat" width="980" height="760"></div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2 data-lang="en">Built to be safe</h2><h2 data-lang="sr">Napravljeno da bude bezbedno</h2>
+    <p class="sub" data-lang="en">Most debloat scripts are one-way. This one remembers exactly what it changed.</p>
+    <p class="sub" data-lang="sr">Većina debloat skripti radi samo u jednom smeru. Ova pamti tačno šta je promenila.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">↩️</div>
+        <h3 data-lang="en">One-click undo</h3><h3 data-lang="sr">Vraćanje jednim klikom</h3>
+        <p data-lang="en">The original value of every setting is saved before it changes. Undo restores it exactly.</p>
+        <p data-lang="sr">Originalna vrednost svakog podešavanja se čuva pre izmene. Vraćanje je vraća tačno.</p></div>
+      <div class="card"><div class="ico">🛟</div>
+        <h3 data-lang="en">Restore point first</h3><h3 data-lang="sr">Prvo tačka vraćanja</h3>
+        <p data-lang="en">A Windows System Restore point is created before every run.</p>
+        <p data-lang="sr">Pre svake primene pravi se Windows tačka vraćanja sistema.</p></div>
+      <div class="card"><div class="ico">👀</div>
+        <h3 data-lang="en">Preview mode</h3><h3 data-lang="sr">Režim pregleda</h3>
+        <p data-lang="en">See every change that would be made, without touching anything.</p>
+        <p data-lang="sr">Vidi svaku izmenu koja bi se napravila, bez ikakvih promena.</p></div>
+      <div class="card"><div class="ico">🎮</div>
+        <h3 data-lang="en">Game Pass keeps working</h3><h3 data-lang="sr">Game Pass i dalje radi</h3>
+        <p data-lang="en">Xbox sign-in, Store and Game Pass services are never removed.</p>
+        <p data-lang="sr">Xbox prijava, Store i Game Pass servisi se nikad ne uklanjaju.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--panel-2)">
+  <div class="wrap">
+    <h2 data-lang="en">What it changes</h2><h2 data-lang="sr">Šta menja</h2>
+    <p class="sub" data-lang="en">Two presets - Safe and Gaming - or pick each option yourself. Every option is explained in plain language.</p>
+    <p class="sub" data-lang="sr">Dva profila - Bezbedno i Gaming - ili sam izaberi svaku opciju. Svaka opcija je objašnjena jednostavnim rečima.</p>
+    <div class="cats">
+      <div class="card"><h3>🔒 <span data-lang="en">Privacy</span><span data-lang="sr">Privatnost</span></h3>
+        <ul data-lang="en"><li>Reduce telemetry</li><li>Advertising ID & tailored experiences</li><li>Activity history</li><li>Ads, tips and suggestions everywhere</li><li>Bing web results in Start search</li></ul>
+        <ul data-lang="sr"><li>Smanjena telemetrija</li><li>Reklamni ID i "prilagođena iskustva"</li><li>Istorija aktivnosti</li><li>Reklame, saveti i predlozi svuda</li><li>Bing rezultati u Start pretrazi</li></ul></div>
+      <div class="card"><h3>🤖 <span data-lang="en">AI features</span><span data-lang="sr">AI funkcije</span></h3>
+        <ul data-lang="en"><li>Copilot</li><li>Recall (screen snapshots)</li><li>Click to Do</li><li>AI in Notepad and Paint</li></ul>
+        <ul data-lang="sr"><li>Copilot</li><li>Recall (snimci ekrana)</li><li>Click to Do</li><li>AI u Notepad-u i Paint-u</li></ul></div>
+      <div class="card"><h3>🎮 Gaming</h3>
+        <ul data-lang="en"><li>Game Mode on, background recording off</li><li>Mouse acceleration off</li><li>Ultimate Performance power plan</li><li>No update uploads to other PCs (better ping)</li><li>No Sticky Keys popup mid-game</li></ul>
+        <ul data-lang="sr"><li>Game Mode uključen, snimanje u pozadini isključeno</li><li>Ubrzanje miša isključeno</li><li>Ultimate Performance plan napajanja</li><li>Bez slanja ažuriranja drugim računarima (bolji ping)</li><li>Bez Sticky Keys prozora usred igre</li></ul></div>
+      <div class="card"><h3>🧹 <span data-lang="en">Apps & interface</span><span data-lang="sr">Aplikacije i izgled</span></h3>
+        <ul data-lang="en"><li>Remove preinstalled apps you pick</li><li>Widgets off, "End task" on taskbar</li><li>Classic right-click menu</li><li>Taskbar left, dark mode and more</li></ul>
+        <ul data-lang="sr"><li>Uklanjanje aplikacija koje izabereš</li><li>Bez Widgets-a, "End task" na taskbaru</li><li>Klasičan meni na desni klik</li><li>Taskbar levo, tamna tema i još</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2 data-lang="en">How to use</h2><h2 data-lang="sr">Kako se koristi</h2>
+    <p class="sub" data-lang="en">Takes about two minutes.</p><p class="sub" data-lang="sr">Traje oko dva minuta.</p>
+    <div class="steps">
+      <div class="step"><div><b data-lang="en">Download and unzip</b><b data-lang="sr">Preuzmi i raspakuj</b>
+        <p data-lang="en">Click Download above and extract the ZIP anywhere.</p><p data-lang="sr">Klikni Preuzmi gore i raspakuj ZIP bilo gde.</p></div></div>
+      <div class="step"><div><b data-lang="en">Run Run.bat</b><b data-lang="sr">Pokreni Run.bat</b>
+        <p data-lang="en">Double-click it and allow administrator access.</p><p data-lang="sr">Dupli klik i dozvoli administratorski pristup.</p></div></div>
+      <div class="step"><div><b data-lang="en">Pick a preset and press Apply</b><b data-lang="sr">Izaberi profil i klikni Primeni</b>
+        <p data-lang="en">Tick "Preview only" first if you want to see the changes. Restart the PC at the end.</p><p data-lang="sr">Ako želiš da vidiš izmene, prvo štikliraj "Samo pregled". Na kraju restartuj računar.</p></div></div>
+    </div>
+    <div style="max-width:720px;margin:24px auto 0">
+      <b data-lang="en">Command line</b><b data-lang="sr">Komandna linija</b>
+<pre><code>.\Win11GamingDebloat.ps1 -Preset Gaming -DryRun -Silent   # preview
+.\Win11GamingDebloat.ps1 -Preset Gaming -Silent           # apply
+.\Win11GamingDebloat.ps1 -Undo -Silent                    # undo</code></pre>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--panel-2)">
+  <div class="wrap">
+    <h2 data-lang="en">What it never touches</h2><h2 data-lang="sr">Šta nikad ne dira</h2>
+    <p class="sub" data-lang="en">Turning these off makes your PC less safe and does not give you more FPS.</p>
+    <p class="sub" data-lang="sr">Njihovo gašenje čini računar manje bezbednim, a ne donosi više FPS-a.</p>
+    <div class="grid">
+      <div class="card never"><h3>Windows Defender</h3></div>
+      <div class="card never"><h3>Windows Update</h3></div>
+      <div class="card never"><h3>Microsoft Store</h3></div>
+      <div class="card never"><h3>Xbox / Game Pass</h3></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <p class="sub"></p>
+    <details><summary data-lang="en">Will this give me more FPS?</summary><summary data-lang="sr">Da li ću dobiti više FPS-a?</summary>
+      <p data-lang="en">Background recording off, Game Mode on and a high-performance power plan can help, especially on mid-range PCs. Less background activity also means fewer stutters. Do not trust any tool that promises +50 FPS.</p>
+      <p data-lang="sr">Isključeno snimanje u pozadini, uključen Game Mode i plan napajanja visokih performansi mogu da pomognu, naročito na srednjim računarima. Manje posla u pozadini znači i manje seckanja. Ne veruj alatu koji obećava +50 FPS.</p></details>
+    <details><summary data-lang="en">How do I undo everything?</summary><summary data-lang="sr">Kako da vratim sve?</summary>
+      <p data-lang="en">Open the tool and press "Undo last run". Each press undoes one earlier run. Removed apps can be reinstalled from the Microsoft Store. As a last resort, use the System Restore point the tool created.</p>
+      <p data-lang="sr">Otvori alat i klikni "Vrati poslednje". Svaki klik vraća po jednu raniju primenu. Uklonjene aplikacije instaliraš iz Microsoft Store-a. U krajnjem slučaju iskoristi tačku vraćanja koju je alat napravio.</p></details>
+    <details><summary data-lang="en">Windows says "Some settings are managed by your organization"</summary><summary data-lang="sr">Windows kaže "Some settings are managed by your organization"</summary>
+      <p data-lang="en">A few options (Copilot, Recall, Widgets) use Windows policies, which Windows labels this way. It is normal. Undo removes the message.</p>
+      <p data-lang="sr">Neke opcije (Copilot, Recall, Widgets) koriste Windows polise, pa Windows prikazuje tu poruku. To je normalno. Vraćanje uklanja poruku.</p></details>
+    <details><summary data-lang="en">Windows SmartScreen warns me when I run it</summary><summary data-lang="sr">Windows SmartScreen me upozorava kad ga pokrenem</summary>
+      <p data-lang="en">The script is not code-signed. Click "More info" → "Run anyway". The full source code is on GitHub, so you can read it first.</p>
+      <p data-lang="sr">Skripta nije digitalno potpisana. Klikni "More info" → "Run anyway". Ceo kod je na GitHub-u, pa možeš prvo da ga pročitaš.</p></details>
+    <details><summary data-lang="en">Does it work on Windows 10?</summary><summary data-lang="sr">Da li radi na Windows 10?</summary>
+      <p data-lang="en">It is made and tested for Windows 11. Most options also exist on Windows 10, but it is not officially supported.</p>
+      <p data-lang="sr">Napravljen je i testiran za Windows 11. Većina opcija postoji i na Windows 10, ali nije zvanično podržan.</p></details>
+    <div class="warn" data-lang="en">⚠️ Use at your own risk. The tool is designed to be safe and reversible, but every PC is different. Back up important files before changing system settings.</div>
+    <div class="warn" data-lang="sr">⚠️ Koristiš na svoju odgovornost. Alat je napravljen da bude bezbedan i da se sve može vratiti, ali svaki računar je drugačiji. Pre menjanja sistemskih podešavanja napravi kopiju važnih fajlova.</div>
+  </div>
+</section>
+
+<section class="support" style="background:var(--panel-2)">
+  <div class="wrap">
+    <h2 data-lang="en">Like it?</h2><h2 data-lang="sr">Sviđa ti se?</h2>
+    <p class="sub" data-lang="en">Star the project on GitHub and share it with friends.</p>
+    <p class="sub" data-lang="sr">Daj zvezdicu projektu na GitHub-u i podeli ga sa prijateljima.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/dragancacija-code/windows11-gaming-debloat">⭐ Star on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Windows 11 Gaming Debloat · MIT License · <span data-lang="en">Not affiliated with Microsoft.</span><span data-lang="sr">Nije povezano sa Microsoft-om.</span></div>
+</footer>
+
+<script>
+  (function () {
+    var html = document.documentElement, btn = document.getElementById('lang');
+    function set(l) {
+      html.lang = l;
+      btn.textContent = l === 'sr' ? 'English' : 'Srpski';
+      try { localStorage.setItem('w11gd-lang', l); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('w11gd-lang'); } catch (e) {}
+    var nav = (navigator.language || '').slice(0, 2);
+    set(saved || (['sr', 'hr', 'bs'].indexOf(nav) >= 0 ? 'sr' : 'en'));
+    btn.addEventListener('click', function () { set(html.lang === 'sr' ? 'en' : 'sr'); });
+  })();
+</script>
+</body>
+</html>
