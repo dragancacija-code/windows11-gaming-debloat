@@ -145,11 +145,17 @@
     <p class="sub" data-lang="en">Takes about two minutes.</p><p class="sub" data-lang="sr">Traje oko dva minuta.</p>
     <div class="steps">
       <div class="step"><div><b data-lang="en">Download and unzip</b><b data-lang="sr">Preuzmi i raspakuj</b>
-        <p data-lang="en">Click Download above and extract the ZIP anywhere.</p><p data-lang="sr">Klikni Preuzmi gore i raspakuj ZIP bilo gde.</p></div></div>
+        <p data-lang="en">Click Download above. Optional: before unzipping, right-click the ZIP → Properties → tick <b>Unblock</b> → OK, to avoid extra Windows warnings. Then extract it anywhere.</p>
+        <p data-lang="sr">Klikni Preuzmi gore. Opciono: pre raspakivanja desni klik na ZIP → Properties → štikliraj <b>Unblock</b> → OK, da izbegneš dodatna Windows upozorenja. Zatim ga raspakuj bilo gde.</p></div></div>
       <div class="step"><div><b data-lang="en">Run Run.bat</b><b data-lang="sr">Pokreni Run.bat</b>
-        <p data-lang="en">Double-click it and allow administrator access.</p><p data-lang="sr">Dupli klik i dozvoli administratorski pristup.</p></div></div>
+        <p data-lang="en">Double-click it. If Windows says "Windows protected your PC", click <b>More info → Run anyway</b>. Then click <b>Yes</b> to allow administrator access. Run it from your own Windows account.</p>
+        <p data-lang="sr">Dupli klik. Ako Windows kaže "Windows protected your PC", klikni <b>More info → Run anyway</b>. Zatim klikni <b>Yes</b> da dozvoliš administratorski pristup. Pokreni ga sa svog Windows naloga.</p></div></div>
       <div class="step"><div><b data-lang="en">Pick a preset and press Apply</b><b data-lang="sr">Izaberi profil i klikni Primeni</b>
-        <p data-lang="en">Tick "Preview only" first if you want to see the changes. Restart the PC at the end.</p><p data-lang="sr">Ako želiš da vidiš izmene, prvo štikliraj "Samo pregled". Na kraju restartuj računar.</p></div></div>
+        <p data-lang="en">Tick "Preview only" first if you want to see the changes. When asked, let it restart Explorer - the taskbar will blink, that is normal.</p>
+        <p data-lang="sr">Ako želiš da vidiš izmene, prvo štikliraj "Samo pregled". Kad te pita, dozvoli restart Explorera - taskbar će trepnuti, to je normalno.</p></div></div>
+      <div class="step"><div><b data-lang="en">Restart the PC</b><b data-lang="sr">Restartuj računar</b>
+        <p data-lang="en">Some changes (services, telemetry, mouse) take effect after a restart.</p>
+        <p data-lang="sr">Neke izmene (servisi, telemetrija, miš) važe tek posle restarta.</p></div></div>
     </div>
     <div style="max-width:720px;margin:24px auto 0">
       <b data-lang="en">Command line</b><b data-lang="sr">Komandna linija</b>
@@ -190,6 +196,15 @@
     <details><summary data-lang="en">Windows SmartScreen warns me when I run it</summary><summary data-lang="sr">Windows SmartScreen me upozorava kad ga pokrenem</summary>
       <p data-lang="en">The script is not code-signed. Click "More info" → "Run anyway". The full source code is on GitHub, so you can read it first.</p>
       <p data-lang="sr">Skripta nije digitalno potpisana. Klikni "More info" → "Run anyway". Ceo kod je na GitHub-u, pa možeš prvo da ga pročitaš.</p></details>
+    <details><summary data-lang="en">Do I need to change PowerShell's execution policy?</summary><summary data-lang="sr">Da li moram da menjam Execution Policy u PowerShell-u?</summary>
+      <p data-lang="en">No. Run.bat starts the script with "-ExecutionPolicy Bypass", which applies only to that one run and changes nothing permanently. If you run the .ps1 file yourself, open PowerShell as administrator and first type: Set-ExecutionPolicy Bypass -Scope Process -Force (it only affects that window). Never use "Unrestricted".</p>
+      <p data-lang="sr">Ne. Run.bat pokreće skriptu sa "-ExecutionPolicy Bypass", što važi samo za to jedno pokretanje i ništa ne menja trajno. Ako sam pokrećeš .ps1 fajl, otvori PowerShell kao administrator i prvo upiši: Set-ExecutionPolicy Bypass -Scope Process -Force (važi samo za taj prozor). Nikad ne koristi "Unrestricted".</p></details>
+    <details><summary data-lang="en">My antivirus flags it</summary><summary data-lang="sr">Antivirus ga prijavljuje</summary>
+      <p data-lang="en">Some antivirus programs flag every debloat tool because it changes system settings. It is a false positive. The code is open on GitHub, and the release page lists the SHA-256 checksum of the ZIP so you can check the file was not modified.</p>
+      <p data-lang="sr">Neki antivirusi prijavljuju svaki debloat alat jer menja sistemska podešavanja. To je lažna uzbuna. Kod je otvoren na GitHub-u, a na stranici izdanja stoji SHA-256 otisak ZIP-a da proveriš da fajl nije menjan.</p></details>
+    <details><summary data-lang="en">Settings did not change on my account</summary><summary data-lang="sr">Podešavanja se nisu promenila na mom nalogu</summary>
+      <p data-lang="en">If your account is not an administrator and you typed the password of a different admin account, personal settings (taskbar, mouse, ads, theme) were changed on that other account. Sign in as an administrator and run the tool from that account.</p>
+      <p data-lang="sr">Ako tvoj nalog nije administrator, pa si upisao lozinku drugog admin naloga, lična podešavanja (taskbar, miš, reklame, tema) promenila su se na tom drugom nalogu. Prijavi se kao administrator i pokreni alat sa tog naloga.</p></details>
     <details><summary data-lang="en">Does it work on Windows 10?</summary><summary data-lang="sr">Da li radi na Windows 10?</summary>
       <p data-lang="en">It is made and tested for Windows 11. Most options also exist on Windows 10, but it is not officially supported.</p>
       <p data-lang="sr">Napravljen je i testiran za Windows 11. Većina opcija postoji i na Windows 10, ali nije zvanično podržan.</p></details>

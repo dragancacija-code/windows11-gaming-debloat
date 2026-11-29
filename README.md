@@ -43,6 +43,18 @@ Options marked *optional* are not selected by any preset and show a “read the 
 
 Tip: tick **Preview only** first to see what would change.
 
+### Good to know before the first run
+
+- **“Unblock” the ZIP (optional).** Windows marks files downloaded from the internet. To avoid extra warnings, right-click the ZIP **before** unzipping → **Properties** → tick **Unblock** → **OK**.
+- **“Windows protected your PC” / “Do you want to run this file?”** The tool is free and not code-signed, so Windows SmartScreen shows this for any unsigned download. Click **More info → Run anyway**. The full source code is here on GitHub if you want to read it first.
+- **Administrator prompt (UAC).** Click **Yes**. The tool needs admin rights to change system settings.
+- **Run it from your own Windows account.** If your account is not an administrator and you type the password of a *different* admin account, personal settings (taskbar, mouse, ads, theme) are changed on *that* account, not yours. Sign in as an administrator and run it there.
+- **No need to change PowerShell's execution policy.** `Run.bat` starts the script with `-ExecutionPolicy Bypass`, which applies only to that one run and changes nothing permanently. Never use `Set-ExecutionPolicy Unrestricted`.
+- **Running the `.ps1` directly** (advanced): open PowerShell **as administrator** and first run
+  `Set-ExecutionPolicy Bypass -Scope Process -Force` — it only affects that window.
+- **The taskbar blinks after Apply.** When asked, the tool restarts Windows Explorer so changes show up right away. Open windows of File Explorer will close; your apps and games are not affected.
+- **Antivirus warning.** Some antivirus programs flag every debloat tool because it changes system settings. This is a false positive. The code is open, and the release page lists the SHA-256 checksum of the ZIP so you can verify the file was not modified.
+
 ### Command line
 
 ```powershell
@@ -103,6 +115,17 @@ If this tool helped you, you can support development — donation link coming so
 2. Dupli klik na **`Run.bat`** i dozvoli administratorski pristup.
 3. Izaberi profil **Bezbedno** ili **Gaming** (ili sam štikliraj šta želiš) i klikni **Primeni**.
 4. Na kraju restartuj računar.
+
+**Pre prvog pokretanja:**
+- **Odblokiraj ZIP (opciono):** pre raspakivanja desni klik na ZIP → **Properties** → štikliraj **Unblock** → **OK**. Tako izbegavaš dodatna upozorenja.
+- **„Windows protected your PC“ ili „Do you want to run this file?“:** alat je besplatan i nije digitalno potpisan, pa Windows SmartScreen ovo prikazuje za svaki takav fajl. Klikni **More info → Run anyway**. Ceo kod je na GitHub-u ako želiš prvo da ga pročitaš.
+- **Prozor za administratorska prava (UAC):** klikni **Yes**.
+- **Pokreni ga sa svog naloga.** Ako tvoj nalog nije administrator, pa upišeš lozinku *drugog* admin naloga, lična podešavanja (taskbar, miš, reklame, tema) promeniće se na tom drugom nalogu, a ne na tvom. Prijavi se kao administrator i pokreni ga tamo.
+- **Ne moraš da menjaš Execution Policy.** `Run.bat` pokreće skriptu sa `-ExecutionPolicy Bypass`, što važi samo za to jedno pokretanje i ništa ne menja trajno. Nikad ne koristi `Set-ExecutionPolicy Unrestricted`.
+- **Direktno pokretanje `.ps1` fajla** (za napredne): otvori PowerShell **kao administrator** i prvo pokreni
+  `Set-ExecutionPolicy Bypass -Scope Process -Force`. To važi samo za taj prozor.
+- **Taskbar trepne posle primene.** Na pitanje, alat restartuje Windows Explorer da se izmene odmah vide. Otvoreni File Explorer prozori se zatvaraju, a aplikacije i igre ostaju.
+- **Upozorenje antivirusa.** Neki antivirusi sumnjiče na svaki debloat alat jer menja sistemska podešavanja. To je lažna uzbuna. Kod je otvoren, a na stranici izdanja stoji SHA-256 otisak ZIP-a da proveriš da fajl nije menjan.
 
 **Saveti:**
 - Prvo štikliraj **Samo pregled** da vidiš šta bi se promenilo, bez ikakvih izmena.
