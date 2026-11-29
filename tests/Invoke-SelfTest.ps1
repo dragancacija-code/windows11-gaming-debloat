@@ -33,6 +33,16 @@ $out = & $ps -NoProfile -ExecutionPolicy Bypass -File $script -ListTweaks -Langu
 if ($LASTEXITCODE -eq 0 -and $out -match 'Telemetry') { Pass 'ListTweaks works' } else { Fail "ListTweaks: $out" }
 foreach ($id in $allIds.Split(',')) { if ($out -notmatch "\b$id\b") { Fail "Tweak id $id missing from catalog" } }
 
+# 2b. Every language has every text, with the same {0} placeholders
+$out = & $ps -NoProfile -ExecutionPolicy Bypass -File $script -CheckTranslations 2>&1 | Out-String
+if ($LASTEXITCODE -eq 0) { Pass ($out.Trim()) } else { Fail "Translations:`n$out" }
+
+# 2c. Every language runs a full preview without errors
+foreach ($lang in 'sr', 'es', 'de', 'fr', 'it') {
+    $o = & $ps -NoProfile -ExecutionPolicy Bypass -File $script -Silent -DryRun -NoRestorePoint -Preset Gaming -Language $lang 2>&1 | Out-String
+    if ($LASTEXITCODE -eq 0 -and $o -notmatch '\[ERROR\]') { Pass "Dry run in '$lang'" } else { Fail "Dry run in '$lang': $o" }
+}
+
 $out = & $ps -NoProfile -ExecutionPolicy Bypass -File $script -Silent -DryRun -NoRestorePoint -Preset Gaming -Language en 2>&1 | Out-String
 if ($LASTEXITCODE -eq 0 -and $out -match 'Preview finished' -and $out -notmatch '\[ERROR\]') { Pass 'Dry run of Gaming preset' } else { Fail "Dry run: $out" }
 

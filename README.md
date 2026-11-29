@@ -12,7 +12,7 @@
 ## ✨ Features
 
 - **Simple window with checkboxes** — every option has a plain-language explanation.
-- **Languages** — English and Serbian (Srpski). The app picks your Windows language automatically, and you can switch with one click.
+- **6 languages** — English, Español, Deutsch, Français, Italiano and Srpski. The app picks your Windows language automatically, and you can switch from the menu in the top-right corner.
 - **Two presets** — *Safe* (privacy + ads + AI off) and *Gaming* (Safe + performance tweaks).
 - **Preview mode** — see exactly what would change before anything is touched.
 - **Full undo** — the original value of every registry setting and service is saved before it is changed. *Undo last run* puts everything back exactly as it was.
@@ -94,6 +94,10 @@ For a real end-to-end test, run it inside **Windows Sandbox** (Windows 11 Pro): 
 ## ⚠️ Disclaimer
 
 Use at your own risk. The tool is designed to be safe and reversible, but every PC is different. Create a backup of important files before changing system settings.
+
+## 🌍 Translations
+
+The app is available in English, Spanish, German, French, Italian and Serbian. If you are a native speaker and spot a clumsy or wrong translation, please [open an issue](https://github.com/dragancacija-code/windows11-gaming-debloat/issues) or a pull request — all texts are at the top of `Win11GamingDebloat.ps1`. New languages are welcome too.
 
 ## ❤️ Support
 

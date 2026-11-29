@@ -31,9 +31,11 @@ param(
     [switch]$DryRun,
     [switch]$Undo,
     [switch]$NoRestorePoint,
-    [ValidateSet('en', 'sr')]
+    [ValidateSet('en', 'sr', 'es', 'de', 'fr', 'it')]
     [string]$Language,
     [switch]$ListTweaks,
+    # Internal: verify that every language has every text (used by the self-test).
+    [switch]$CheckTranslations,
     # Internal: redirect every registry write under HKCU\<this key> (used by the self-test).
     [string]$TestRegistryRoot
 )
@@ -42,7 +44,7 @@ Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 
 $Script:AppName = 'Windows 11 Gaming Debloat'
-$Script:Version = '1.0.0'
+$Script:Version = '1.1.0'
 
 # ---------------------------------------------------------------------------
 #  Environment checks: Windows PowerShell 5.1, STA, admin
@@ -64,7 +66,7 @@ function Get-RelaunchArgs {
     $list
 }
 
-$needsAdmin = -not ($DryRun -or $ListTweaks -or $TestRegistryRoot)
+$needsAdmin = -not ($DryRun -or $ListTweaks -or $TestRegistryRoot -or $CheckTranslations)
 $isCore = $PSVersionTable.PSEdition -eq 'Core'
 $notSta = [Threading.Thread]::CurrentThread.ApartmentState -ne 'STA'
 
@@ -98,9 +100,12 @@ $Script:LogFile = Join-Path $Script:LogDir ('log-' + (Get-Date -Format 'yyyyMMdd
 # ---------------------------------------------------------------------------
 if (-not $Language) {
     $two = (Get-Culture).TwoLetterISOLanguageName
-    if (@('sr', 'hr', 'bs', 'sh', 'me') -contains $two) { $Language = 'sr' } else { $Language = 'en' }
+    if (@('sr', 'hr', 'bs', 'sh', 'me') -contains $two) { $Language = 'sr' }
+    elseif (@('es', 'de', 'fr', 'it') -contains $two) { $Language = $two }
+    else { $Language = 'en' }
 }
 $Script:Lang = $Language
+$Script:LangNames = [ordered]@{ en = 'English'; sr = 'Srpski'; es = 'Español'; de = 'Deutsch'; fr = 'Français'; it = 'Italiano' }
 
 $Script:Strings = @{
     en = @{
@@ -153,7 +158,6 @@ $Script:Strings = @{
         noUndoCustom    = 'simulated in self-test mode'
         working         = 'Working... please wait.'
         error           = 'Error: {0}'
-        langButton      = 'Srpski'
     }
     sr = @{
         subtitle        = 'Bezbedna podešavanja koja se mogu vratiti, za brži i tiši Windows 11'
@@ -205,10 +209,397 @@ $Script:Strings = @{
         noUndoCustom    = 'simulirano u samotestu'
         working         = 'Radim... sačekaj.'
         error           = 'Greška: {0}'
-        langButton      = 'English'
+    }
+    es = @{
+        subtitle        = 'Ajustes seguros y reversibles para un Windows 11 más rápido y silencioso'
+        presetSafe      = 'Seguro'
+        presetGaming    = 'Gaming'
+        presetClear     = 'Borrar selección'
+        presets         = 'Perfiles:'
+        tabPrivacy      = 'Privacidad'
+        tabAI           = 'Funciones de IA'
+        tabGaming       = 'Gaming'
+        tabInterface    = 'Interfaz'
+        tabApps         = 'Aplicaciones'
+        restorePoint    = 'Crear antes un punto de restauración (recomendado)'
+        dryRun          = 'Solo vista previa - no cambiar nada'
+        apply           = 'Aplicar'
+        undo            = 'Deshacer lo último'
+        openFolder      = 'Registros y copias'
+        admin           = 'Ejecutando como administrador'
+        notAdmin        = 'Sin permisos de administrador - solo vista previa'
+        confirmApply    = '¿Aplicar {0} ajuste(s) y quitar {1} aplicación(es)?'
+        nothingSelected = 'No hay nada seleccionado.'
+        done            = 'Listo. Cambios realizados: {0}. Copia de seguridad guardada.'
+        doneNoChange    = 'Listo. No hacía falta cambiar nada.'
+        doneDry         = 'Vista previa terminada. No se cambió nada.'
+        restartExplorer = 'Algunos cambios requieren reiniciar el Explorador (la barra de tareas parpadeará). ¿Reiniciarlo ahora?'
+        rebootHint      = 'Algunos cambios se aplican después de reiniciar o cerrar sesión.'
+        undoNone        = 'No hay nada que deshacer.'
+        undoConfirm     = '¿Deshacer los cambios del {0}?'
+        undoDone        = 'Deshacer terminado.'
+        appsNote        = 'Solo se muestran las aplicaciones instaladas en este PC. Store, el inicio de sesión de Xbox, Calculadora, Fotos, Bloc de notas, Terminal y las aplicaciones de seguridad nunca se quitan.'
+        noApps          = 'No hay ninguna aplicación innecesaria conocida instalada. ¡Todo limpio!'
+        alreadyApplied  = 'ya aplicado'
+        alreadySet      = '(ya configurado)'
+        notSet          = '(sin valor)'
+        rpCreating      = 'Creando punto de restauración...'
+        rpOk            = 'Punto de restauración creado.'
+        rpFail          = 'No se pudo crear el punto de restauración: {0}'
+        rpFailContinue  = 'No se pudo crear un punto de restauración. ¿Continuar de todos modos? (Los cambios se pueden deshacer con "Deshacer lo último".)'
+        removing        = 'Quitando la aplicación {0}'
+        wouldRemove     = 'Se quitaría la aplicación {0}'
+        notInstalled    = 'La aplicación {0} no está instalada'
+        appsReinstall   = 'Las aplicaciones quitadas no se restauran automáticamente. Si las necesitas, instálalas desde Microsoft Store: {0}'
+        riskLow         = 'seguro'
+        riskMed         = 'lee la nota'
+        startRun        = 'Iniciando ({0})'
+        modeDry         = 'vista previa'
+        modeApply       = 'aplicar'
+        modeTest        = 'autoprueba, registro redirigido'
+        noUndoCustom    = 'simulado en modo autoprueba'
+        working         = 'Trabajando... espera.'
+        error           = 'Error: {0}'
+    }
+    de = @{
+        subtitle        = 'Sichere, umkehrbare Einstellungen für ein schnelleres, ruhigeres Windows 11'
+        presetSafe      = 'Sicher'
+        presetGaming    = 'Gaming'
+        presetClear     = 'Auswahl löschen'
+        presets         = 'Profile:'
+        tabPrivacy      = 'Datenschutz'
+        tabAI           = 'KI-Funktionen'
+        tabGaming       = 'Gaming'
+        tabInterface    = 'Oberfläche'
+        tabApps         = 'Apps'
+        restorePoint    = 'Zuerst Wiederherstellungspunkt erstellen (empfohlen)'
+        dryRun          = 'Nur Vorschau - nichts ändern'
+        apply           = 'Anwenden'
+        undo            = 'Letzten Lauf rückgängig'
+        openFolder      = 'Protokolle & Backups'
+        admin           = 'Läuft als Administrator'
+        notAdmin        = 'Kein Administrator - nur Vorschau'
+        confirmApply    = '{0} Einstellung(en) anwenden und {1} App(s) entfernen?'
+        nothingSelected = 'Nichts ausgewählt.'
+        done            = 'Fertig. {0} Änderung(en) vorgenommen, Backup gespeichert.'
+        doneNoChange    = 'Fertig. Es musste nichts geändert werden.'
+        doneDry         = 'Vorschau beendet. Es wurde nichts geändert.'
+        restartExplorer = 'Einige Änderungen erfordern einen Neustart des Explorers (die Taskleiste blinkt kurz). Jetzt neu starten?'
+        rebootHint      = 'Einige Änderungen werden erst nach einem Neustart oder einer Abmeldung wirksam.'
+        undoNone        = 'Es gibt nichts rückgängig zu machen.'
+        undoConfirm     = 'Änderungen vom {0} rückgängig machen?'
+        undoDone        = 'Rückgängig machen abgeschlossen.'
+        appsNote        = 'Es werden nur Apps angezeigt, die auf diesem PC installiert sind. Store, Xbox-Anmeldung, Rechner, Fotos, Editor, Terminal und Sicherheits-Apps werden nie entfernt.'
+        noApps          = 'Keine bekannten unnötigen Apps installiert. Alles sauber!'
+        alreadyApplied  = 'bereits angewendet'
+        alreadySet      = '(bereits gesetzt)'
+        notSet          = '(nicht gesetzt)'
+        rpCreating      = 'Wiederherstellungspunkt wird erstellt...'
+        rpOk            = 'Wiederherstellungspunkt erstellt.'
+        rpFail          = 'Wiederherstellungspunkt konnte nicht erstellt werden: {0}'
+        rpFailContinue  = 'Es konnte kein Wiederherstellungspunkt erstellt werden. Trotzdem fortfahren? (Änderungen lassen sich weiterhin mit "Letzten Lauf rückgängig" zurücknehmen.)'
+        removing        = 'App {0} wird entfernt'
+        wouldRemove     = 'App {0} würde entfernt'
+        notInstalled    = 'App {0} ist nicht installiert'
+        appsReinstall   = 'Entfernte Apps werden nicht automatisch wiederhergestellt. Bei Bedarf aus dem Microsoft Store installieren: {0}'
+        riskLow         = 'sicher'
+        riskMed         = 'Hinweis lesen'
+        startRun        = 'Start ({0})'
+        modeDry         = 'Vorschau'
+        modeApply       = 'Anwenden'
+        modeTest        = 'Selbsttest, umgeleitete Registry'
+        noUndoCustom    = 'im Selbsttest simuliert'
+        working         = 'Wird ausgeführt... bitte warten.'
+        error           = 'Fehler: {0}'
+    }
+    fr = @{
+        subtitle        = "Réglages sûrs et réversibles pour un Windows 11 plus rapide et plus silencieux"
+        presetSafe      = "Sûr"
+        presetGaming    = "Gaming"
+        presetClear     = "Tout décocher"
+        presets         = "Profils :"
+        tabPrivacy      = "Confidentialité"
+        tabAI           = "Fonctions IA"
+        tabGaming       = "Gaming"
+        tabInterface    = "Interface"
+        tabApps         = "Applications"
+        restorePoint    = "Créer d'abord un point de restauration (recommandé)"
+        dryRun          = "Aperçu uniquement - ne rien modifier"
+        apply           = "Appliquer"
+        undo            = "Annuler le dernier lancement"
+        openFolder      = "Journaux et sauvegardes"
+        admin           = "Exécuté en tant qu'administrateur"
+        notAdmin        = "Pas administrateur - aperçu uniquement"
+        confirmApply    = "Appliquer {0} réglage(s) et supprimer {1} application(s) ?"
+        nothingSelected = "Rien n'est sélectionné."
+        done            = "Terminé. {0} modification(s) effectuée(s), sauvegarde enregistrée."
+        doneNoChange    = "Terminé. Rien à modifier."
+        doneDry         = "Aperçu terminé. Rien n'a été modifié."
+        restartExplorer = "Certaines modifications nécessitent de redémarrer l'Explorateur (la barre des tâches va clignoter). Le redémarrer maintenant ?"
+        rebootHint      = "Certaines modifications prennent effet après un redémarrage ou une déconnexion."
+        undoNone        = "Il n'y a rien à annuler."
+        undoConfirm     = "Annuler les modifications du {0} ?"
+        undoDone        = "Annulation terminée."
+        appsNote        = "Seules les applications installées sur ce PC sont affichées. Store, connexion Xbox, Calculatrice, Photos, Bloc-notes, Terminal et applications de sécurité ne sont jamais supprimés."
+        noApps          = "Aucune application inutile connue n'est installée. Tout est propre !"
+        alreadyApplied  = "déjà appliqué"
+        alreadySet      = "(déjà défini)"
+        notSet          = "(non défini)"
+        rpCreating      = "Création du point de restauration..."
+        rpOk            = "Point de restauration créé."
+        rpFail          = "Impossible de créer le point de restauration : {0}"
+        rpFailContinue  = "Impossible de créer un point de restauration. Continuer quand même ? (Les modifications peuvent toujours être annulées avec « Annuler le dernier lancement ».)"
+        removing        = "Suppression de l'application {0}"
+        wouldRemove     = "L'application {0} serait supprimée"
+        notInstalled    = "L'application {0} n'est pas installée"
+        appsReinstall   = "Les applications supprimées ne sont pas restaurées automatiquement. Réinstallez-les depuis le Microsoft Store si besoin : {0}"
+        riskLow         = "sûr"
+        riskMed         = "lire la note"
+        startRun        = "Démarrage ({0})"
+        modeDry         = "aperçu"
+        modeApply       = "application"
+        modeTest        = "autotest, registre redirigé"
+        noUndoCustom    = "simulé en mode autotest"
+        working         = "En cours... veuillez patienter."
+        error           = "Erreur : {0}"
+    }
+    it = @{
+        subtitle        = "Ottimizzazioni sicure e reversibili per un Windows 11 più veloce e silenzioso"
+        presetSafe      = "Sicuro"
+        presetGaming    = "Gaming"
+        presetClear     = "Deseleziona tutto"
+        presets         = "Profili:"
+        tabPrivacy      = "Privacy"
+        tabAI           = "Funzioni IA"
+        tabGaming       = "Gaming"
+        tabInterface    = "Interfaccia"
+        tabApps         = "App"
+        restorePoint    = "Crea prima un punto di ripristino (consigliato)"
+        dryRun          = "Solo anteprima - non modificare nulla"
+        apply           = "Applica"
+        undo            = "Annulla ultima esecuzione"
+        openFolder      = "Log e backup"
+        admin           = "In esecuzione come amministratore"
+        notAdmin        = "Non amministratore - solo anteprima"
+        confirmApply    = "Applicare {0} modifica/e e rimuovere {1} app?"
+        nothingSelected = "Nessuna selezione."
+        done            = "Fatto. {0} modifica/e eseguita/e, backup salvato."
+        doneNoChange    = "Fatto. Non c'era nulla da modificare."
+        doneDry         = "Anteprima completata. Nulla è stato modificato."
+        restartExplorer = "Alcune modifiche richiedono il riavvio di Esplora risorse (la barra delle applicazioni lampeggerà). Riavviarlo ora?"
+        rebootHint      = "Alcune modifiche hanno effetto dopo un riavvio o una disconnessione."
+        undoNone        = "Non c'è nulla da annullare."
+        undoConfirm     = "Annullare le modifiche del {0}?"
+        undoDone        = "Annullamento completato."
+        appsNote        = "Sono elencate solo le app installate su questo PC. Store, accesso Xbox, Calcolatrice, Foto, Blocco note, Terminale e app di sicurezza non vengono mai rimossi."
+        noApps          = "Nessuna app superflua nota installata. Tutto pulito!"
+        alreadyApplied  = "già applicato"
+        alreadySet      = "(già impostato)"
+        notSet          = "(non impostato)"
+        rpCreating      = "Creazione del punto di ripristino..."
+        rpOk            = "Punto di ripristino creato."
+        rpFail          = "Impossibile creare il punto di ripristino: {0}"
+        rpFailContinue  = "Impossibile creare un punto di ripristino. Continuare comunque? (Le modifiche si possono sempre annullare con «Annulla ultima esecuzione».)"
+        removing        = "Rimozione dell'app {0}"
+        wouldRemove     = "Verrebbe rimossa l'app {0}"
+        notInstalled    = "L'app {0} non è installata"
+        appsReinstall   = "Le app rimosse non vengono ripristinate automaticamente. Se servono, reinstallale dal Microsoft Store: {0}"
+        riskLow         = "sicuro"
+        riskMed         = "leggi la nota"
+        startRun        = "Avvio ({0})"
+        modeDry         = "anteprima"
+        modeApply       = "applicazione"
+        modeTest        = "autotest, registro reindirizzato"
+        noUndoCustom    = "simulato in autotest"
+        working         = "Operazione in corso... attendere."
+        error           = "Errore: {0}"
     }
 }
-function L([string]$key) { $Script:Strings[$Script:Lang][$key] }
+function L([string]$key) {
+    $v = $Script:Strings[$Script:Lang][$key]
+    if ($null -eq $v) { $v = $Script:Strings['en'][$key] }
+    $v
+}
+
+# Tweak names and descriptions for languages beyond English and Serbian (Id = name, description)
+$Script:TweakText = @{
+    es = @{
+        Telemetry        = 'Reducir la telemetría', 'Reduce los datos de diagnóstico al mínimo y desactiva el servicio Experiencias del usuario conectado (DiagTrack). Las compilaciones de Windows Insider pueden necesitarlo activado.'
+        AdvertisingId    = 'Desactivar el ID de publicidad', 'Las aplicaciones ya no pueden usar tu ID de publicidad para anuncios personalizados.'
+        ActivityHistory  = 'Desactivar el historial de actividad', 'Windows deja de recopilar y enviar la lista de aplicaciones y archivos que usaste.'
+        Tailored         = 'Desactivar las experiencias personalizadas', 'Microsoft deja de usar tus datos de diagnóstico para consejos y ofertas personalizados.'
+        Suggestions      = 'Quitar anuncios, consejos y sugerencias', 'Sin aplicaciones sugeridas en Inicio, consejos, pantallas de "termina de configurar tu PC", anuncios en la pantalla de bloqueo ni aplicaciones promocionales instaladas en silencio.'
+        ConsumerFeatures = 'Bloquear la instalación automática de apps promocionales', 'Windows deja de instalar por su cuenta aplicaciones y juegos patrocinados.'
+        BingSearch       = 'Desactivar resultados de Bing en la búsqueda de Inicio', 'La búsqueda de Inicio solo busca en tu PC: más rápida y privada. También oculta las sugerencias de búsqueda recientes en el Explorador.'
+        Location         = 'Desactivar el acceso a la ubicación', 'Las aplicaciones no pueden usar tu ubicación. El Tiempo, Mapas y Buscar mi dispositivo no sabrán dónde estás.'
+        Copilot          = 'Desactivar Copilot', 'Desactiva Windows Copilot y oculta su botón en la barra de tareas. Quita también la app Copilot en la pestaña Aplicaciones.'
+        Recall           = 'Desactivar Recall', 'Windows deja de tomar y analizar capturas de tu pantalla (PC Copilot+).'
+        ClickToDo        = 'Desactivar Click to Do', 'Desactiva la capa de IA que analiza lo que hay en pantalla (PC Copilot+).'
+        AppAI            = 'Desactivar la IA en Bloc de notas y Paint', 'Quita Copilot y la generación de imágenes de Bloc de notas y Paint. Usa directivas, así que Configuración puede mostrar "administrado por tu organización".'
+        GameMode         = 'Activar el Modo de juego', 'Windows da prioridad al juego y pausa las instalaciones de Windows Update y las notificaciones mientras juegas.'
+        GameDVR          = 'Desactivar la grabación de juegos en segundo plano', 'Desactiva Game DVR ("grabar lo que pasó"), que cuesta FPS. Game Bar sigue funcionando; la grabación con Win+Alt+R queda desactivada hasta que deshagas el cambio.'
+        MouseAccel       = 'Desactivar la aceleración del ratón', 'Desactiva "Mejorar precisión del puntero" para una puntería 1:1 constante. Se aplica tras cerrar sesión.'
+        PowerPlan        = 'Plan de energía Máximo rendimiento', 'Añade y activa el plan Ultimate Performance (la CPU nunca se reduce). En portátiles gasta la batería más rápido: úsalo conectado.'
+        DeliveryOpt      = 'Dejar de compartir actualizaciones con otros PC', 'Optimización de distribución ya no sube actualizaciones de Windows a otros equipos y ahorra tu ancho de subida (mejor ping).'
+        StickyKeys       = 'Desactivar el atajo de Teclas especiales', 'Pulsar Mayús 5 veces en un juego ya no abre la ventana de Teclas especiales.'
+        StartupDelay     = 'Quitar el retraso de las apps de inicio', 'Las apps de inicio se abren justo al iniciar sesión, sin esperar unos 10 segundos.'
+        Services         = 'Poner servicios innecesarios en manual', 'El Administrador de mapas descargados solo se inicia cuando hace falta y Retail Demo se desactiva. Los servicios de Xbox no se tocan, así que Game Pass sigue funcionando.'
+        HAGS             = 'Programación de GPU acelerada por hardware', 'La tarjeta gráfica gestiona su propia memoria (necesario para DLSS Frame Generation). Requiere una GPU moderna y reiniciar. Deshazlo si notas tirones.'
+        BackgroundApps   = 'Impedir que las apps de Store funcionen en segundo plano', 'Ahorra RAM y CPU. Apps de Store como Enlace Móvil o Teams no mostrarán notificaciones cuando estén cerradas.'
+        Hibernation      = 'Desactivar la hibernación', 'Libera varios GB en la unidad del sistema (hiberfil.sys). También desactiva el Inicio rápido. No se recomienda en portátiles.'
+        Widgets          = 'Desactivar Widgets', 'Quita el panel de noticias y tiempo y su proceso en segundo plano.'
+        EndTask          = 'Añadir "Finalizar tarea" al clic derecho de la barra de tareas', 'Haz clic derecho en un juego congelado en la barra de tareas y ciérralo al instante.'
+        FileExt          = 'Mostrar extensiones de archivo', 'Muestra .exe, .zip, .pdf, etc. Te ayuda a detectar archivos falsos como "juego.pdf.exe".'
+        ClassicMenu      = 'Menú contextual clásico', 'Recupera el menú completo de clic derecho de Windows 10, sin "Mostrar más opciones".'
+        TaskbarLeft      = 'Alinear la barra de tareas a la izquierda', 'Botón Inicio e iconos a la izquierda, como en Windows 10.'
+        TaskView         = 'Ocultar el botón Vista de tareas', 'Quita el botón Vista de tareas de la barra (Win+Tab sigue funcionando).'
+        SearchIcon       = 'Búsqueda solo como icono', 'Sustituye el cuadro de búsqueda ancho de la barra de tareas por un icono pequeño.'
+        Transparency     = 'Desactivar los efectos de transparencia', 'Colores sólidos en lugar de desenfoque. Algo más ligero en GPU modestas.'
+        Animations       = 'Desactivar las animaciones de ventanas', 'Las ventanas se abren y minimizan al instante. Se aplica tras cerrar sesión.'
+        DarkMode         = 'Modo oscuro', 'Cambia Windows y las aplicaciones al tema oscuro.'
+        OneDrive         = 'Desinstalar OneDrive', 'Quita la app OneDrive. Tus archivos siguen en la nube y en tu carpeta de usuario. Deshacer lo reinstala con winget.'
+    }
+    de = @{
+        Telemetry        = 'Telemetrie reduzieren', 'Setzt Diagnosedaten auf das Minimum und deaktiviert den Dienst „Benutzererfahrung und Telemetrie im verbundenen Modus“ (DiagTrack). Windows-Insider-Builds brauchen ihn eventuell.'
+        AdvertisingId    = 'Werbe-ID deaktivieren', 'Apps können deine Werbe-ID nicht mehr für personalisierte Werbung nutzen.'
+        ActivityHistory  = 'Aktivitätsverlauf deaktivieren', 'Windows sammelt und sendet keine Liste der Apps und Dateien mehr, die du benutzt hast.'
+        Tailored         = 'Maßgeschneiderte Erfahrungen deaktivieren', 'Microsoft nutzt deine Diagnosedaten nicht mehr für persönliche Tipps und Angebote.'
+        Suggestions      = 'Werbung, Tipps und Vorschläge entfernen', 'Keine vorgeschlagenen Apps im Start, keine Tipps, keine „Einrichtung abschließen“-Bildschirme, keine Werbung auf dem Sperrbildschirm und keine still installierten Werbe-Apps mehr.'
+        ConsumerFeatures = 'Automatische Installation von Werbe-Apps blockieren', 'Windows installiert keine gesponserten Apps und Spiele mehr von selbst.'
+        BingSearch       = 'Bing-Webergebnisse in der Startsuche deaktivieren', 'Die Startsuche durchsucht nur deinen PC – schneller und privater. Blendet auch letzte Suchvorschläge im Explorer aus.'
+        Location         = 'Standortzugriff deaktivieren', 'Apps können deinen Standort nicht nutzen. Wetter, Karten und „Mein Gerät suchen“ wissen nicht, wo du bist.'
+        Copilot          = 'Copilot deaktivieren', 'Schaltet Windows Copilot aus und blendet die Taskleisten-Schaltfläche aus. Entferne die Copilot-App auch im Tab Apps.'
+        Recall           = 'Recall deaktivieren', 'Windows macht und analysiert keine Schnappschüsse deines Bildschirms mehr (Copilot+ PCs).'
+        ClickToDo        = 'Click to Do deaktivieren', 'Schaltet die KI-Ebene aus, die Bildschirminhalte analysiert (Copilot+ PCs).'
+        AppAI            = 'KI in Editor und Paint deaktivieren', 'Entfernt Copilot und Bildgenerierung aus Editor und Paint. Nutzt Richtlinien, daher zeigt Einstellungen evtl. „Von deiner Organisation verwaltet“.'
+        GameMode         = 'Spielmodus aktivieren', 'Windows priorisiert das Spiel und pausiert Windows-Update-Installationen und Benachrichtigungen, während du spielst.'
+        GameDVR          = 'Hintergrundaufnahme von Spielen deaktivieren', 'Schaltet Game DVR („Was passiert ist aufzeichnen“) aus, das FPS kostet. Die Game Bar funktioniert weiter; Aufnahme mit Win+Alt+R ist aus, bis du es rückgängig machst.'
+        MouseAccel       = 'Mausbeschleunigung deaktivieren', 'Schaltet „Zeigerbeschleunigung verbessern“ aus für konstantes 1:1-Zielen. Wirkt nach dem Abmelden.'
+        PowerPlan        = 'Energiesparplan Ultimative Leistung', 'Fügt den Plan „Ultimative Leistung“ hinzu und aktiviert ihn (CPU wird nie gedrosselt). Auf Laptops leert sich der Akku schneller – am Netzteil verwenden.'
+        DeliveryOpt      = 'Updates nicht mehr mit anderen PCs teilen', 'Die Übermittlungsoptimierung lädt keine Windows-Updates mehr zu anderen Computern hoch und spart deine Upload-Bandbreite (besserer Ping).'
+        StickyKeys       = 'Tastenkombination für Einrastfunktion deaktivieren', 'Fünfmal Umschalt im Spiel öffnet nicht mehr das Fenster der Einrastfunktion.'
+        StartupDelay     = 'Verzögerung der Autostart-Apps entfernen', 'Autostart-Apps starten direkt nach der Anmeldung statt nach etwa 10 Sekunden.'
+        Services         = 'Unnötige Dienste auf manuell setzen', 'Der Manager für heruntergeladene Karten startet nur bei Bedarf, Retail Demo wird deaktiviert. Xbox-Dienste bleiben unberührt, damit Game Pass funktioniert.'
+        HAGS             = 'Hardwarebeschleunigte GPU-Planung', 'Die Grafikkarte verwaltet ihren Speicher selbst (nötig für DLSS Frame Generation). Erfordert eine moderne GPU und einen Neustart. Bei Rucklern rückgängig machen.'
+        BackgroundApps   = 'Store-Apps im Hintergrund blockieren', 'Spart RAM und CPU. Store-Apps wie Smartphone-Link oder Teams zeigen keine Benachrichtigungen, wenn sie geschlossen sind.'
+        Hibernation      = 'Ruhezustand deaktivieren', 'Gibt mehrere GB auf dem Systemlaufwerk frei (hiberfil.sys). Schaltet auch den Schnellstart aus. Für Laptops nicht empfohlen.'
+        Widgets          = 'Widgets deaktivieren', 'Entfernt das Nachrichten- und Wetter-Widgetboard und seinen Hintergrundprozess.'
+        EndTask          = '„Task beenden“ im Taskleisten-Kontextmenü', 'Rechtsklick auf ein eingefrorenes Spiel in der Taskleiste und sofort schließen.'
+        FileExt          = 'Dateierweiterungen anzeigen', 'Zeigt .exe, .zip, .pdf usw. Hilft, gefälschte Dateien wie „spiel.pdf.exe“ zu erkennen.'
+        ClassicMenu      = 'Klassisches Kontextmenü', 'Bringt das vollständige Rechtsklickmenü wie in Windows 10 zurück, ohne „Weitere Optionen anzeigen“.'
+        TaskbarLeft      = 'Taskleiste links ausrichten', 'Startschaltfläche und Symbole links, wie in Windows 10.'
+        TaskView         = 'Schaltfläche Aktive Anwendungen ausblenden', 'Entfernt die Task-View-Schaltfläche aus der Taskleiste (Win+Tab funktioniert weiter).'
+        SearchIcon       = 'Suche nur als Symbol', 'Ersetzt das breite Suchfeld in der Taskleiste durch ein kleines Symbol.'
+        Transparency     = 'Transparenzeffekte deaktivieren', 'Volle Farben statt Unschärfe. Etwas leichter für schwächere GPUs.'
+        Animations       = 'Fensteranimationen deaktivieren', 'Fenster öffnen und minimieren sich sofort. Wirkt nach dem Abmelden.'
+        DarkMode         = 'Dunkler Modus', 'Stellt Windows und Apps auf das dunkle Design um.'
+        OneDrive         = 'OneDrive deinstallieren', 'Entfernt die OneDrive-App. Deine Dateien bleiben in der Cloud und in deinem Benutzerordner. Rückgängig machen installiert es per winget neu.'
+    }
+    fr = @{
+        Telemetry        = "Réduire la télémétrie", "Réduit les données de diagnostic au minimum et désactive le service Expériences des utilisateurs connectés (DiagTrack). Les builds Windows Insider peuvent en avoir besoin."
+        AdvertisingId    = "Désactiver l'identifiant de publicité", "Les applications ne peuvent plus utiliser votre identifiant de publicité pour des annonces personnalisées."
+        ActivityHistory  = "Désactiver l'historique des activités", "Windows arrête de collecter et d'envoyer la liste des applications et fichiers que vous avez utilisés."
+        Tailored         = "Désactiver les expériences personnalisées", "Microsoft n'utilise plus vos données de diagnostic pour des conseils et offres personnalisés."
+        Suggestions      = "Supprimer publicités, conseils et suggestions", "Plus d'applications suggérées dans Démarrer, de conseils, d'écrans « terminer la configuration », de publicités sur l'écran de verrouillage ni d'applications promotionnelles installées en silence."
+        ConsumerFeatures = "Bloquer l'installation automatique d'applications promotionnelles", "Windows n'installe plus de lui-même des applications et jeux sponsorisés."
+        BingSearch       = "Désactiver les résultats Bing dans la recherche Démarrer", "La recherche Démarrer ne cherche que sur votre PC : plus rapide et plus privée. Masque aussi les suggestions de recherche récentes dans l'Explorateur."
+        Location         = "Désactiver l'accès à la localisation", "Les applications ne peuvent pas utiliser votre position. Météo, Cartes et Localiser mon appareil ne sauront pas où vous êtes."
+        Copilot          = "Désactiver Copilot", "Désactive Windows Copilot et masque son bouton dans la barre des tâches. Supprimez aussi l'application Copilot dans l'onglet Applications."
+        Recall           = "Désactiver Recall", "Windows arrête de prendre et d'analyser des captures de votre écran (PC Copilot+)."
+        ClickToDo        = "Désactiver Click to Do", "Désactive la couche IA qui analyse le contenu de l'écran (PC Copilot+)."
+        AppAI            = "Désactiver l'IA dans le Bloc-notes et Paint", "Supprime Copilot et la génération d'images du Bloc-notes et de Paint. Utilise des stratégies, donc Paramètres peut afficher « géré par votre organisation »."
+        GameMode         = "Activer le mode Jeu", "Windows donne la priorité au jeu et suspend les installations Windows Update et les notifications pendant que vous jouez."
+        GameDVR          = "Désactiver l'enregistrement de jeu en arrière-plan", "Désactive Game DVR (« enregistrer ce qui s'est passé »), qui coûte des FPS. La Game Bar fonctionne toujours ; l'enregistrement Win+Alt+R est désactivé jusqu'à l'annulation."
+        MouseAccel       = "Désactiver l'accélération de la souris", "Désactive « Améliorer la précision du pointeur » pour une visée 1:1 constante. Prend effet après déconnexion."
+        PowerPlan        = "Mode d'alimentation Performances optimales", "Ajoute et active le mode Ultimate Performance (le processeur n'est jamais bridé). Sur un portable, la batterie se vide plus vite : à utiliser sur secteur."
+        DeliveryOpt      = "Arrêter de partager les mises à jour avec d'autres PC", "L'Optimisation de la distribution n'envoie plus de mises à jour Windows à d'autres ordinateurs, ce qui préserve votre débit montant (meilleur ping)."
+        StickyKeys       = "Désactiver le raccourci des touches rémanentes", "Appuyer 5 fois sur Maj en jeu n'ouvre plus la fenêtre des touches rémanentes."
+        StartupDelay     = "Supprimer le délai des applications au démarrage", "Les applications de démarrage se lancent juste après la connexion au lieu d'attendre environ 10 secondes."
+        Services         = "Passer les services inutiles en manuel", "Le Gestionnaire des cartes téléchargées ne démarre qu'en cas de besoin et Retail Demo est désactivé. Les services Xbox ne sont pas touchés, donc le Game Pass fonctionne."
+        HAGS             = "Planification GPU à accélération matérielle", "La carte graphique gère elle-même sa mémoire (nécessaire pour DLSS Frame Generation). Nécessite un GPU récent et un redémarrage. Annulez si vous constatez des saccades."
+        BackgroundApps   = "Empêcher les applications du Store de tourner en arrière-plan", "Économise RAM et processeur. Les applications du Store comme Lien avec le téléphone ou Teams n'afficheront pas de notifications une fois fermées."
+        Hibernation      = "Désactiver la mise en veille prolongée", "Libère plusieurs Go sur le disque système (hiberfil.sys). Désactive aussi le démarrage rapide. Déconseillé sur les portables."
+        Widgets          = "Désactiver les Widgets", "Supprime le panneau d'actualités et de météo et son processus en arrière-plan."
+        EndTask          = "Ajouter « Fin de tâche » au clic droit de la barre des tâches", "Clic droit sur un jeu figé dans la barre des tâches pour le fermer immédiatement."
+        FileExt          = "Afficher les extensions de fichiers", "Affiche .exe, .zip, .pdf, etc. Aide à repérer les faux fichiers comme « jeu.pdf.exe »."
+        ClassicMenu      = "Menu contextuel classique", "Rétablit le menu complet du clic droit comme sous Windows 10, sans « Afficher plus d'options »."
+        TaskbarLeft      = "Aligner la barre des tâches à gauche", "Bouton Démarrer et icônes à gauche, comme sous Windows 10."
+        TaskView         = "Masquer le bouton Affichage des tâches", "Supprime le bouton Affichage des tâches de la barre (Win+Tab fonctionne toujours)."
+        SearchIcon       = "Recherche en icône uniquement", "Remplace la large zone de recherche de la barre des tâches par une petite icône."
+        Transparency     = "Désactiver les effets de transparence", "Couleurs pleines au lieu du flou. Un peu plus léger pour les GPU modestes."
+        Animations       = "Désactiver les animations des fenêtres", "Les fenêtres s'ouvrent et se réduisent instantanément. Prend effet après déconnexion."
+        DarkMode         = "Mode sombre", "Passe Windows et les applications au thème sombre."
+        OneDrive         = "Désinstaller OneDrive", "Supprime l'application OneDrive. Vos fichiers restent dans le cloud et dans votre dossier utilisateur. L'annulation le réinstalle avec winget."
+    }
+    it = @{
+        Telemetry        = "Riduci la telemetria", "Porta i dati di diagnostica al minimo e disattiva il servizio Esperienze utente connesse e telemetria (DiagTrack). Le build Windows Insider potrebbero richiederlo."
+        AdvertisingId    = "Disattiva l'ID pubblicità", "Le app non possono più usare il tuo ID pubblicità per annunci personalizzati."
+        ActivityHistory  = "Disattiva la cronologia attività", "Windows smette di raccogliere e inviare l'elenco delle app e dei file che hai usato."
+        Tailored         = "Disattiva le esperienze personalizzate", "Microsoft smette di usare i tuoi dati di diagnostica per suggerimenti e offerte personalizzati."
+        Suggestions      = "Rimuovi pubblicità, suggerimenti e consigli", "Niente più app suggerite in Start, suggerimenti, schermate «completa la configurazione del PC», pubblicità nella schermata di blocco o app promozionali installate di nascosto."
+        ConsumerFeatures = "Blocca l'installazione automatica di app promozionali", "Windows non installa più da solo app e giochi sponsorizzati."
+        BingSearch       = "Disattiva i risultati Bing nella ricerca di Start", "La ricerca di Start cerca solo nel tuo PC: più veloce e più privata. Nasconde anche i suggerimenti di ricerca recenti in Esplora file."
+        Location         = "Disattiva l'accesso alla posizione", "Le app non possono usare la tua posizione. Meteo, Mappe e Trova il mio dispositivo non sapranno dove sei."
+        Copilot          = "Disattiva Copilot", "Disattiva Windows Copilot e nasconde il pulsante sulla barra delle applicazioni. Rimuovi anche l'app Copilot nella scheda App."
+        Recall           = "Disattiva Recall", "Windows smette di acquisire e analizzare istantanee dello schermo (PC Copilot+)."
+        ClickToDo        = "Disattiva Click to Do", "Disattiva il livello IA che analizza ciò che è sullo schermo (PC Copilot+)."
+        AppAI            = "Disattiva l'IA in Blocco note e Paint", "Rimuove Copilot e la generazione di immagini da Blocco note e Paint. Usa criteri, quindi Impostazioni può mostrare «gestito dall'organizzazione»."
+        GameMode         = "Attiva la Modalità gioco", "Windows dà priorità al gioco e sospende le installazioni di Windows Update e le notifiche mentre giochi."
+        GameDVR          = "Disattiva la registrazione di gioco in background", "Disattiva Game DVR («registra ciò che è successo»), che costa FPS. La Game Bar continua a funzionare; la registrazione con Win+Alt+R resta disattivata finché non annulli."
+        MouseAccel       = "Disattiva l'accelerazione del mouse", "Disattiva «Migliora precisione puntatore» per una mira 1:1 costante. Ha effetto dopo la disconnessione."
+        PowerPlan        = "Combinazione Prestazioni ottimali", "Aggiunge e attiva la combinazione Ultimate Performance (la CPU non viene mai limitata). Sui portatili scarica la batteria più in fretta: usala collegata alla corrente."
+        DeliveryOpt      = "Smetti di condividere gli aggiornamenti con altri PC", "Ottimizzazione recapito non invia più aggiornamenti di Windows ad altri computer, risparmiando la banda in upload (ping migliore)."
+        StickyKeys       = "Disattiva la scorciatoia Tasti permanenti", "Premere 5 volte Maiusc in gioco non apre più la finestra Tasti permanenti."
+        StartupDelay     = "Rimuovi il ritardo delle app all'avvio", "Le app di avvio partono subito dopo l'accesso invece di attendere circa 10 secondi."
+        Services         = "Imposta i servizi non necessari su manuale", "Gestione mappe scaricate si avvia solo quando serve e Retail Demo viene disattivato. I servizi Xbox non vengono toccati, quindi Game Pass continua a funzionare."
+        HAGS             = "Pianificazione GPU con accelerazione hardware", "La scheda grafica gestisce da sola la propria memoria (necessario per DLSS Frame Generation). Richiede una GPU moderna e un riavvio. Annulla se noti scatti."
+        BackgroundApps   = "Blocca le app dello Store in background", "Risparmia RAM e CPU. App dello Store come Collegamento al telefono o Teams non mostreranno notifiche quando sono chiuse."
+        Hibernation      = "Disattiva l'ibernazione", "Libera diversi GB sull'unità di sistema (hiberfil.sys). Disattiva anche l'Avvio rapido. Sconsigliato sui portatili."
+        Widgets          = "Disattiva i Widget", "Rimuove la bacheca di notizie e meteo e il suo processo in background."
+        EndTask          = "Aggiungi «Termina attività» al clic destro sulla barra", "Clic destro su un gioco bloccato nella barra delle applicazioni per chiuderlo subito."
+        FileExt          = "Mostra le estensioni dei file", "Mostra .exe, .zip, .pdf ecc. Aiuta a riconoscere file falsi come «gioco.pdf.exe»."
+        ClassicMenu      = "Menu contestuale classico", "Ripristina il menu completo del clic destro come in Windows 10, senza «Mostra altre opzioni»."
+        TaskbarLeft      = "Allinea la barra delle applicazioni a sinistra", "Pulsante Start e icone a sinistra, come in Windows 10."
+        TaskView         = "Nascondi il pulsante Visualizzazione attività", "Rimuove il pulsante Visualizzazione attività dalla barra (Win+Tab funziona ancora)."
+        SearchIcon       = "Ricerca solo come icona", "Sostituisce l'ampia casella di ricerca sulla barra con una piccola icona."
+        Transparency     = "Disattiva gli effetti di trasparenza", "Colori pieni invece della sfocatura. Un po' più leggero per GPU modeste."
+        Animations       = "Disattiva le animazioni delle finestre", "Le finestre si aprono e si riducono all'istante. Ha effetto dopo la disconnessione."
+        DarkMode         = "Modalità scura", "Passa Windows e le app al tema scuro."
+        OneDrive         = "Disinstalla OneDrive", "Rimuove l'app OneDrive. I tuoi file restano nel cloud e nella cartella utente. L'annullamento lo reinstalla con winget."
+    }
+}
+
+# App notes for languages beyond English and Serbian
+$Script:AppNoteText = @{
+    es = @{
+        'Microsoft.OutlookForWindows'        = 'Quítalo solo si no lo usas para el correo.'
+        'MicrosoftCorporationII.QuickAssist' = 'Se usa cuando alguien te ayuda a distancia.'
+        'Microsoft.YourPhone'                = 'Conecta tu Android/iPhone con el PC.'
+        'Microsoft.XboxGamingOverlay'        = 'Necesaria para la Game Bar y algunas funciones de juegos. Consérvala salvo que estés seguro.'
+        'Microsoft.GamingApp'                = 'Necesaria para PC Game Pass. Consérvala si usas Game Pass.'
+    }
+    de = @{
+        'Microsoft.OutlookForWindows'        = 'Nur entfernen, wenn du es nicht für E-Mails nutzt.'
+        'MicrosoftCorporationII.QuickAssist' = 'Wird genutzt, wenn dir jemand aus der Ferne hilft.'
+        'Microsoft.YourPhone'                = 'Verbindet dein Android/iPhone mit dem PC.'
+        'Microsoft.XboxGamingOverlay'        = 'Nötig für das Game-Bar-Overlay und einige Spielfunktionen. Behalten, außer du bist dir sicher.'
+        'Microsoft.GamingApp'                = 'Nötig für PC Game Pass. Behalten, wenn du Game Pass nutzt.'
+    }
+    fr = @{
+        'Microsoft.OutlookForWindows'        = "À supprimer seulement si vous ne l'utilisez pas pour vos e-mails."
+        'MicrosoftCorporationII.QuickAssist' = "Utilisé quand quelqu'un vous aide à distance."
+        'Microsoft.YourPhone'                = "Connecte votre Android/iPhone au PC."
+        'Microsoft.XboxGamingOverlay'        = "Nécessaire pour la Game Bar et certaines fonctions de jeu. Gardez-la sauf si vous êtes sûr."
+        'Microsoft.GamingApp'                = "Nécessaire pour PC Game Pass. Gardez-la si vous utilisez le Game Pass."
+    }
+    it = @{
+        'Microsoft.OutlookForWindows'        = "Rimuovilo solo se non lo usi per la posta."
+        'MicrosoftCorporationII.QuickAssist' = "Si usa quando qualcuno ti aiuta da remoto."
+        'Microsoft.YourPhone'                = "Collega il tuo Android/iPhone al PC."
+        'Microsoft.XboxGamingOverlay'        = "Necessaria per la Game Bar e alcune funzioni dei giochi. Tienila a meno che tu non sia sicuro."
+        'Microsoft.GamingApp'                = "Necessaria per PC Game Pass. Tienila se usi Game Pass."
+    }
+}
 
 # ---------------------------------------------------------------------------
 #  Tweak catalog
@@ -784,7 +1175,22 @@ function Remove-BloatApp($App, [bool]$Dry) {
 # ---------------------------------------------------------------------------
 #  Tweak engine
 # ---------------------------------------------------------------------------
-function Get-TweakText($Tweak) { if ($Script:Lang -eq 'sr') { $Tweak.Sr } else { $Tweak.En } }
+function Get-TweakText($Tweak) {
+    if ($Script:Lang -eq 'sr') { return $Tweak.Sr }
+    if ($Script:Lang -ne 'en' -and $Script:TweakText.ContainsKey($Script:Lang) -and $Script:TweakText[$Script:Lang].ContainsKey($Tweak.Id)) {
+        return $Script:TweakText[$Script:Lang][$Tweak.Id]
+    }
+    $Tweak.En
+}
+
+function Get-AppNote($App) {
+    if (-not $App.NoteEn) { return $null }
+    if ($Script:Lang -eq 'sr') { return $App.NoteSr }
+    if ($Script:Lang -ne 'en' -and $Script:AppNoteText.ContainsKey($Script:Lang) -and $Script:AppNoteText[$Script:Lang].ContainsKey($App.Id)) {
+        return $Script:AppNoteText[$Script:Lang][$App.Id]
+    }
+    $App.NoteEn
+}
 
 function Get-TweakEntries($Tweak) {
     $list = @()
@@ -932,6 +1338,32 @@ function Get-PresetSelection([string]$Name) {
 # ---------------------------------------------------------------------------
 #  Command-line mode
 # ---------------------------------------------------------------------------
+if ($CheckTranslations) {
+    $problems = @()
+    $enKeys = @($Script:Strings['en'].Keys)
+    foreach ($lang in $Script:LangNames.Keys) {
+        foreach ($k in $enKeys) {
+            $v = $Script:Strings[$lang][$k]
+            if ([string]::IsNullOrWhiteSpace($v)) { $problems += "$lang : UI text '$k' missing" }
+            elseif (([regex]::Matches($v, '\{\d\}')).Count -ne ([regex]::Matches($Script:Strings['en'][$k], '\{\d\}')).Count) { $problems += "$lang : UI text '$k' has wrong {0} placeholders" }
+        }
+        foreach ($k in @($Script:Strings[$lang].Keys)) { if ($enKeys -notcontains $k) { $problems += "$lang : extra UI text '$k'" } }
+        foreach ($t in $Script:Catalog) {
+            $txt = if ($lang -eq 'en') { $t.En } elseif ($lang -eq 'sr') { $t.Sr } else { $Script:TweakText[$lang][$t.Id] }
+            if (@($txt).Count -ne 2 -or [string]::IsNullOrWhiteSpace($txt[0]) -or [string]::IsNullOrWhiteSpace($txt[1])) { $problems += "$lang : tweak '$($t.Id)' missing name or description" }
+        }
+        if ($lang -notin 'en', 'sr') {
+            foreach ($k in @($Script:TweakText[$lang].Keys)) { if (-not ($Script:Catalog | Where-Object { $_.Id -eq $k })) { $problems += "$lang : unknown tweak id '$k'" } }
+            foreach ($a in ($Script:AppCatalog | Where-Object { $_.NoteEn })) {
+                if (-not $Script:AppNoteText[$lang].ContainsKey($a.Id)) { $problems += "$lang : app note '$($a.Id)' missing" }
+            }
+        }
+    }
+    if ($problems.Count) { $problems | ForEach-Object { Write-Host $_ -ForegroundColor Red }; exit 1 }
+    Write-Host ("Translations complete: " + ($Script:LangNames.Keys -join ', ')) -ForegroundColor Green
+    exit 0
+}
+
 if ($ListTweaks) {
     $Script:Catalog | ForEach-Object {
         [pscustomobject]@{ Id = $_.Id; Category = $_.Cat; Presets = ($_.Presets -join ','); Risk = $_.Risk; Name = (Get-TweakText $_)[0] }
@@ -1031,7 +1463,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
     </Grid.RowDefinitions>
 
     <DockPanel Grid.Row="0">
-      <Button x:Name="BtnLang" DockPanel.Dock="Right" VerticalAlignment="Top"/>
+      <ComboBox x:Name="CmbLang" DockPanel.Dock="Right" VerticalAlignment="Top" Width="130" Height="32" FontSize="13" VerticalContentAlignment="Center"/>
       <StackPanel>
         <TextBlock FontSize="24" FontWeight="Bold"><Run Text="Windows 11 "/><Run Text="Gaming" Foreground="#8B7CFF"/><Run Text=" Debloat"/></TextBlock>
         <TextBlock x:Name="TxtSubtitle" Foreground="#AEB4C0" Margin="0,2,0,0"/>
@@ -1074,7 +1506,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 
 $Window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $Xaml))
 $ui = @{}
-foreach ($n in 'BtnLang', 'TxtSubtitle', 'TxtAdmin', 'TxtPresets', 'BtnSafe', 'BtnGaming', 'BtnClear', 'Tabs',
+foreach ($n in 'CmbLang', 'TxtSubtitle', 'TxtAdmin', 'TxtPresets', 'BtnSafe', 'BtnGaming', 'BtnClear', 'Tabs',
     'TabPrivacy', 'TabAI', 'TabGaming', 'TabInterface', 'TabApps', 'PanelPrivacy', 'PanelAI', 'PanelGaming', 'PanelInterface', 'PanelApps',
     'BtnFolder', 'BtnUndo', 'BtnApply', 'ChkRestore', 'ChkDry', 'TxtLog') { $ui[$n] = $Window.FindName($n) }
 
@@ -1147,7 +1579,7 @@ function Build-Lists {
     foreach ($a in $Script:AppCatalog) {
         if (-not (Test-AppInstalled $a.Id)) { continue }
         $any = $true
-        $noteText = if ($Script:Lang -eq 'sr') { $a.NoteSr } else { $a.NoteEn }
+        $noteText = Get-AppNote $a
         $badge = if ($noteText) { L 'riskMed' } else { $null }
         $cb = New-Object Windows.Controls.CheckBox
         $cb.Content = New-ItemContent $a.Name $noteText $badge '#9A6700' $null
@@ -1179,7 +1611,6 @@ function Set-UiText {
     $ui.BtnApply.Content = L 'apply'
     $ui.BtnUndo.Content = L 'undo'
     $ui.BtnFolder.Content = L 'openFolder'
-    $ui.BtnLang.Content = L 'langButton'
     if ($Script:IsAdmin) { $ui.TxtAdmin.Text = [char]0x25CF + ' ' + (L 'admin'); $ui.TxtAdmin.Foreground = $bc.ConvertFrom('#3FB950') }
     else { $ui.TxtAdmin.Text = [char]0x25CF + ' ' + (L 'notAdmin'); $ui.TxtAdmin.Foreground = $bc.ConvertFrom('#D29922') }
     Build-Lists
@@ -1191,7 +1622,7 @@ function Select-Preset([string]$Name) {
 }
 
 function Set-Busy([bool]$Busy) {
-    foreach ($b in 'BtnApply', 'BtnUndo', 'BtnSafe', 'BtnGaming', 'BtnClear', 'BtnLang') { $ui[$b].IsEnabled = -not $Busy }
+    foreach ($b in 'BtnApply', 'BtnUndo', 'BtnSafe', 'BtnGaming', 'BtnClear', 'CmbLang') { $ui[$b].IsEnabled = -not $Busy }
     if ($Busy) { $Window.Cursor = [Windows.Input.Cursors]::Wait } else { $Window.Cursor = $null }
 }
 
@@ -1199,7 +1630,17 @@ function Show-Question([string]$Text) {
     [Windows.MessageBox]::Show($Window, $Text, $Script:AppName, 'YesNo', 'Question') -eq 'Yes'
 }
 
-$ui.BtnLang.Add_Click({ if ($Script:Lang -eq 'sr') { $Script:Lang = 'en' } else { $Script:Lang = 'sr' }; Set-UiText })
+foreach ($code in $Script:LangNames.Keys) {
+    $item = New-Object Windows.Controls.ComboBoxItem
+    $item.Content = $Script:LangNames[$code]
+    $item.Tag = $code
+    [void]$ui.CmbLang.Items.Add($item)
+    if ($code -eq $Script:Lang) { $ui.CmbLang.SelectedItem = $item }
+}
+$ui.CmbLang.Add_SelectionChanged({
+    $sel = $ui.CmbLang.SelectedItem
+    if ($sel -and $sel.Tag -ne $Script:Lang) { $Script:Lang = $sel.Tag; Set-UiText }
+})
 $ui.BtnSafe.Add_Click({ Select-Preset 'Safe' })
 $ui.BtnGaming.Add_Click({ Select-Preset 'Gaming' })
 $ui.BtnClear.Add_Click({ Select-Preset $null })
