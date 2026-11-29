@@ -36,7 +36,7 @@ Options marked *optional* are not selected by any preset and show a “read the 
 
 ## 🚀 How to use
 
-1. Download the latest release (**Code → Download ZIP**) and unzip it.
+1. Download **[Win11GamingDebloat.zip](https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest/download/Win11GamingDebloat.zip)** from the [latest release](https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest) and unzip it.
 2. Double-click **`Run.bat`** and allow administrator access.
 3. Pick a preset (or tick what you want), press **Apply**.
 4. Restart the PC when you are done.
@@ -99,7 +99,7 @@ If this tool helped you, you can support development — donation link coming so
 **Windows 11 Gaming Debloat** je alat koji čisti i ubrzava Windows 11 za igranje. Sve izmene se mogu vratiti jednim klikom.
 
 **Kako se koristi:**
-1. Skini projekat (**Code → Download ZIP**) i raspakuj ga.
+1. Skini **[Win11GamingDebloat.zip](https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest/download/Win11GamingDebloat.zip)** iz [poslednjeg izdanja](https://github.com/dragancacija-code/windows11-gaming-debloat/releases/latest) i raspakuj ga.
 2. Dupli klik na **`Run.bat`** i dozvoli administratorski pristup.
 3. Izaberi profil **Bezbedno** ili **Gaming** (ili sam štikliraj šta želiš) i klikni **Primeni**.
 4. Na kraju restartuj računar.
